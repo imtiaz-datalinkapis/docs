@@ -1,0 +1,369 @@
+---
+title: Lead Audit
+description: One call, all signals — a single lead quality score with an approve, review or reject recommendation.
+canonical: "https://www.datalinkapis.com/docs/api-reference/lead-audit"
+---
+
+## Endpoint
+
+```
+POST /v1/lead/audit
+```
+
+**Cost:** 1–5 credits per request (dynamic) — available on every plan, including Free.
+
+Lead Audit runs the lookups you ask for — email deliverability, phone reachability, domain health and IP risk — and combines them into one `lead_quality_score` from 0 to 100, with a `recommended_action` you can act on directly: `approve`, `review` or `reject`. A higher score means a better quality lead.
+
+Use it when you want a single decision about a lead and the signals behind it, in one request.
+
+<Tip>
+  Not sure which endpoint to use?
+
+  - Need **one raw signal** (an email check, a phone lookup)? Use the individual endpoints: [Email](/api-reference/email), [Phone](/api-reference/phone), [IP](/api-reference/ip), [Domain](/api-reference/domain).
+  - Need the **full structured data** for each entity and your own logic on top? Use [Contact Intelligence](/api-reference/contact-intel).
+  - Need a **fraud risk score** only? Use [Fraud Signals](/api-reference/fraud-signals).
+  - Need a **combined lead quality decision** (approve, review, reject) with the signals behind it? Use Lead Audit.
+</Tip>
+
+## Request body
+
+```json
+{
+  "email": "alex@acme.com",
+  "phone": "+447700900123",
+  "domain": "acme.com",
+  "ip": "8.8.8.8"
+}
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `email` | string | No | Email address to validate |
+| `phone` | string | No | Phone number in E.164 format |
+| `domain` | string | No | Domain to profile (without protocol) |
+| `ip` | string | No | IPv4 or IPv6 address |
+
+Every field is optional, but you must send at least one. **A score needs at least two signals** — see [When a score can't be computed](#when-a-score-cant-be-computed).
+
+## Example request
+
+```bash
+curl -X POST https://api.datalinkapis.com/v1/lead/audit \
+  -H "Authorization: Bearer dl_live_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "alex@acme.com",
+    "phone": "+447700900123"
+  }'
+```
+
+## Response
+
+```json
+{
+  "success": true,
+  "endpoint": "lead-audit",
+  "credits_used": 3,
+  "credits_remaining": 1197,
+  "data": {
+    "lead_quality_score": 90,
+    "recommended_action": "approve",
+    "score_computed": true,
+    "signals_run": ["email", "phone"],
+    "partial_results": false,
+    "email_signals": {
+      "address": "alex@acme.com",
+      "valid": true,
+      "deliverable": true,
+      "disposable": false,
+      "role_account": false,
+      "mx_found": true,
+      "smtp_valid": true
+    },
+    "phone_signals": {
+      "number": "+447700900123",
+      "valid": true,
+      "reachable": true,
+      "line_type": "voip",
+      "carrier": "Example Carrier",
+      "ported": false
+    }
+  },
+  "meta": {
+    "latency_ms": 842,
+    "cached": false
+  }
+}
+```
+
+The same `X-Credits-Remaining` value is returned as a response header.
+
+## Response fields
+
+Every response uses the standard envelope: see [Response format](/api-reference/overview#response-format). In this endpoint `credits_used` is 1–5 and `meta.cached` is `true` when the response came from the 30-minute cache. The fields below are inside `data`.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `lead_quality_score` | integer or `null` | Lead quality from 0 to 100 (higher is better). `null` when a score could not be computed |
+| `recommended_action` | string or `null` | `approve`, `review` or `reject`. `null` when no score was computed |
+| `score_computed` | boolean | `true` when a score was computed |
+| `signals_run` | array | The lookups that returned data, for example `["email", "phone"]` |
+| `partial_results` | boolean | `true` when one or more lookups failed |
+| `errors` | array | Present when `partial_results` is `true`: the lookups that failed |
+| `reason` | string | Present when no score was computed: `insufficient_params` or `insufficient_signals` |
+| `message` | string | Present when no score was computed: a short explanation |
+| `email_signals` | object | Present when the email lookup returned data |
+| `email_signals.address` | string | Normalised email address |
+| `email_signals.valid` | boolean | Overall validity — true if the address is likely deliverable |
+| `email_signals.deliverable` | boolean | SMTP-confirmed deliverable |
+| `email_signals.disposable` | boolean | Temporary or throwaway address |
+| `email_signals.role_account` | boolean | Role address (e.g. info@, support@) |
+| `email_signals.mx_found` | boolean | MX records exist for the domain |
+| `email_signals.smtp_valid` | boolean | The mail server accepted the address |
+| `phone_signals` | object | Present when the phone lookup returned data |
+| `phone_signals.number` | string | E.164 formatted number |
+| `phone_signals.valid` | boolean | Valid, dialable number |
+| `phone_signals.reachable` | boolean | A live lookup confirms the number is active |
+| `phone_signals.line_type` | string | `mobile`, `landline`, `voip` or `unknown` |
+| `phone_signals.carrier` | string | Current network operator |
+| `phone_signals.ported` | boolean | The number has been ported from its original carrier |
+| `domain_signals` | object | Present when the domain lookup returned data |
+| `domain_signals.domain` | string | Queried domain |
+| `domain_signals.registered` | boolean | The domain is registered |
+| `domain_signals.age_days` | integer | Days since registration (`-1` if unknown) |
+| `domain_signals.dns_healthy` | boolean | A or MX records resolve |
+| `domain_signals.disposable` | boolean | Known disposable or temporary domain |
+| `domain_signals.safety_score` | integer | Domain trust score from 0 to 100 |
+| `ip_signals` | object | Present when the IP lookup returned data |
+| `ip_signals.address` | string | Queried IP address |
+| `ip_signals.country_code` | string | ISO 3166-1 alpha-2 country code |
+| `ip_signals.is_vpn` | boolean | Known VPN exit node |
+| `ip_signals.is_proxy` | boolean | Known proxy |
+| `ip_signals.is_tor` | boolean | Tor exit node |
+| `ip_signals.is_datacenter` | boolean | Hosting or data-centre address |
+| `ip_signals.threat_score` | integer | Threat score from 0 to 100 (higher means higher risk) |
+
+## How the score works
+
+Lead Audit builds two sub-scores from the lookups that returned data, then averages them with equal weight:
+
+- **Trust** — how much the contact details look real and reachable: a valid email the mail server accepts, a reachable phone number, an established domain. Trust is measured against the best result possible for the fields you sent, so a call with two fields is not penalised for the fields you left out.
+- **Safety** — the opposite of risk: disposable emails, anonymising IP addresses (VPN, proxy, Tor, data centre), very young domains and unreachable phones all lower it.
+
+`lead_quality_score = round((trust + safety) / 2)`
+
+| Score | `recommended_action` | Meaning |
+|-------|----------------------|---------|
+| 70–100 | `approve` | Signals look good |
+| 40–69 | `review` | Mixed signals — worth a closer look |
+| 0–39 | `reject` | Signals point to a low-quality or risky lead |
+
+The thresholds are guidance. Apply your own cut-offs to `lead_quality_score` if your risk appetite differs.
+
+## When a score can't be computed
+
+A score needs at least two lookups that returned data. When there is not enough data, `lead_quality_score` and `recommended_action` are `null`, `score_computed` is `false`, and the individual results you did get are still returned.
+
+**Only one field was sent** (`reason: "insufficient_params"`):
+
+```bash
+curl -X POST https://api.datalinkapis.com/v1/lead/audit \
+  -H "Authorization: Bearer dl_live_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "email": "alex@acme.com" }'
+```
+
+```json
+{
+  "success": true,
+  "endpoint": "lead-audit",
+  "credits_used": 1,
+  "credits_remaining": 1196,
+  "data": {
+    "lead_quality_score": null,
+    "recommended_action": null,
+    "score_computed": false,
+    "signals_run": ["email"],
+    "partial_results": false,
+    "reason": "insufficient_params",
+    "message": "Insufficient data for a score: at least two of email, phone, domain or ip are needed. The individual result is returned below.",
+    "email_signals": {
+      "address": "alex@acme.com",
+      "valid": true,
+      "deliverable": true,
+      "disposable": false,
+      "role_account": false,
+      "mx_found": true,
+      "smtp_valid": true
+    }
+  },
+  "meta": { "latency_ms": 611, "cached": false }
+}
+```
+
+This includes an IP address on its own: you get the IP lookup back, with no score.
+
+**Two or more fields were sent but fewer than two lookups succeeded** (`reason: "insufficient_signals"`). For example, email and phone were sent and the phone lookup failed:
+
+```bash
+curl -X POST https://api.datalinkapis.com/v1/lead/audit \
+  -H "Authorization: Bearer dl_live_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "email": "alex@acme.com", "phone": "+447700900123" }'
+```
+
+```json
+{
+  "success": true,
+  "endpoint": "lead-audit",
+  "credits_used": 1,
+  "credits_remaining": 1195,
+  "data": {
+    "lead_quality_score": null,
+    "recommended_action": null,
+    "score_computed": false,
+    "signals_run": ["email"],
+    "partial_results": true,
+    "reason": "insufficient_signals",
+    "message": "Insufficient data for a score: fewer than two lookups succeeded. Individual results are returned below. You were charged only for the lookups that succeeded.",
+    "errors": ["phone"],
+    "email_signals": {
+      "address": "alex@acme.com",
+      "valid": true,
+      "deliverable": true,
+      "disposable": false,
+      "role_account": false,
+      "mx_found": true,
+      "smtp_valid": true
+    }
+  },
+  "meta": { "latency_ms": 3120, "cached": false }
+}
+```
+
+## Partial results
+
+If a lookup fails but at least two succeed, you still get a score, built from the lookups that worked. `partial_results` is `true` and `errors` lists the lookups that failed. For example, sending email, phone and domain when the phone lookup fails returns `signals_run: ["email", "domain"]`, `errors: ["phone"]` and a score.
+
+Partial results are never cached, so a retry runs the failed lookup again.
+
+## Credits
+
+Lead Audit is priced per field, using the same prices as the individual endpoints, and capped at 5 credits per call:
+
+| Field | Credits |
+|-------|---------|
+| `email` | 1 |
+| `ip` | 1 |
+| `phone` | 2 |
+| `domain` | 2 |
+
+| Fields provided | Credits charged |
+|----------------|----------------|
+| `email` + `phone` | 3 |
+| `email` + `domain` | 3 |
+| `email` + `phone` + `domain` | 5 |
+| All four fields | 5 (the cap — calling the four endpoints separately would cost 6) |
+
+**You are charged only for lookups that returned data.** A lookup that returns a result is charged even when the result is "invalid" — the lookup was performed. A lookup that fails because a provider is unavailable is not charged. If every lookup fails, the request returns `503` and nothing is charged.
+
+If you send a single field, the lookup runs and is charged at that field's price, and the response says there is insufficient data for a score.
+
+Identical requests within 30 minutes are served from the cache at no charge (`meta.cached: true`). See [Credits](/credits) for plans and add-on packs.
+
+## Examples
+
+### Email, phone, domain and IP
+
+```bash
+curl -X POST https://api.datalinkapis.com/v1/lead/audit \
+  -H "Authorization: Bearer dl_live_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "alex@acme.com",
+    "phone": "+447700900123",
+    "domain": "acme.com",
+    "ip": "203.0.113.50"
+  }'
+```
+
+```json
+{
+  "success": true,
+  "endpoint": "lead-audit",
+  "credits_used": 5,
+  "credits_remaining": 1190,
+  "data": {
+    "lead_quality_score": 49,
+    "recommended_action": "review",
+    "score_computed": true,
+    "signals_run": ["email", "phone", "domain", "ip"],
+    "partial_results": false,
+    "email_signals": {
+      "address": "alex@acme.com",
+      "valid": true,
+      "deliverable": true,
+      "disposable": false,
+      "role_account": false,
+      "mx_found": true,
+      "smtp_valid": true
+    },
+    "phone_signals": {
+      "number": "+447700900123",
+      "valid": true,
+      "reachable": true,
+      "line_type": "mobile",
+      "carrier": "Example Carrier",
+      "ported": false
+    },
+    "domain_signals": {
+      "domain": "acme.com",
+      "registered": true,
+      "age_days": 20,
+      "dns_healthy": true,
+      "disposable": false,
+      "safety_score": 70
+    },
+    "ip_signals": {
+      "address": "203.0.113.50",
+      "country_code": "GB",
+      "is_vpn": true,
+      "is_proxy": false,
+      "is_tor": false,
+      "is_datacenter": false,
+      "threat_score": 40
+    }
+  },
+  "meta": { "latency_ms": 1480, "cached": false }
+}
+```
+
+A valid email and a reachable phone, but a 20-day-old domain and a VPN address: the score lands in the `review` band.
+
+## Errors
+
+| Status | Error | When |
+|--------|-------|------|
+| `401` | `MISSING_API_KEY` / `INVALID_API_KEY` | No key, or the key is invalid, revoked or expired |
+| `402` | `INSUFFICIENT_CREDITS` | Your balance doesn't cover the maximum cost of the fields you sent (the sum of their prices, up to 5). The balance is checked before the lookups run |
+| `403` | `ACCOUNT_SUSPENDED` | The account has been suspended |
+| `422` | `INVALID_REQUEST` | None of `email`, `phone`, `domain` or `ip` was provided, or the body is not valid JSON |
+| `429` | `RATE_LIMIT_EXCEEDED` | Rate limit exceeded — see [Rate Limits](/rate-limits) |
+| `503` | `UPSTREAM_ERROR` | Every lookup failed. Nothing is charged |
+
+```json
+{
+  "error": "INVALID_REQUEST",
+  "message": "Invalid or missing required fields.",
+  "status": 422
+}
+```
+
+See [Errors](/errors) for the full list.
+
+## Use cases
+
+- **Lead qualification** — score inbound leads and route them: approve, send to a human, or reject
+- **Signup screening** — decide whether to let a new account through, ask for more verification, or block it
+- **CRM hygiene** — rank existing records by quality before an outreach campaign
+- **AI agents** — give an agent a single tool for "is this lead worth pursuing?" (see [Using DataLink with AI agents](/guides/ai-agents))

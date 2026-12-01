@@ -10,74 +10,115 @@ All errors follow a consistent JSON structure:
 
 ```json
 {
-  "error": "Error Type",
-  "message": "Human-readable description of what went wrong."
+  "error": "INVALID_API_KEY",
+  "message": "Invalid API key. Check your key at https://www.datalinkapis.com/dashboard/keys.",
+  "status": 401
 }
 ```
 
+| Field | Type | Description |
+|-------|------|-------------|
+| `error` | string | A stable, machine-readable error code. Use this in your code |
+| `message` | string | A human-readable explanation. The wording can change, so don't match on it |
+| `status` | integer | The HTTP status code, repeated in the body |
+
+Successful responses use a different structure: see [Response format](/api-reference/overview#response-format).
+
 ## HTTP status codes
 
-| Status | Meaning | Common cause |
-|--------|---------|-------------|
-| `200` | OK | Request succeeded |
-| `400` | Bad Request | Missing or malformed request body / parameter |
-| `401` | Unauthorized | Missing, invalid, or revoked API key |
-| `402` | Payment Required | No credits remaining on the account |
-| `422` | Unprocessable Entity | Input failed validation (e.g. invalid email format) |
-| `429` | Too Many Requests | Rate limit exceeded — see [Rate Limits](/rate-limits) |
-| `500` | Internal Server Error | Unexpected server-side error |
-| `503` | Service Unavailable | Upstream provider temporarily unavailable |
+| Status | Error code | Meaning | Common cause |
+|--------|-----------|---------|-------------|
+| `200` | — | OK | Request succeeded |
+| `401` | `MISSING_API_KEY` | Unauthorized | No API key in the request |
+| `401` | `INVALID_API_KEY` | Unauthorized | The key is invalid, revoked or expired |
+| `402` | `INSUFFICIENT_CREDITS` | Payment Required | Not enough credits for the request |
+| `403` | `INVALID_API_KEY` | Forbidden | The key doesn't have the scope this endpoint needs |
+| `403` | `ACCOUNT_SUSPENDED` | Forbidden | The account has been suspended |
+| `422` | `INVALID_REQUEST` | Unprocessable Entity | Invalid JSON, or a required field is missing or invalid |
+| `404` | `NOT_FOUND` | Not Found | A request to an unknown path on `api.datalinkapis.com`. API requests go to `https://api.datalinkapis.com/v1/...` |
+| `429` | `RATE_LIMIT_EXCEEDED` | Too Many Requests | Rate limit exceeded — see [Rate Limits](/rate-limits) |
+| `500` | `INTERNAL_ERROR` | Internal Server Error | Unexpected server-side error |
+| `503` | `UPSTREAM_ERROR` | Service Unavailable | A single-lookup endpoint's upstream providers are temporarily unavailable, or every lookup in a Lead Audit failed |
+
+Requests that return an error are not charged. A lookup that completes and finds the input invalid is a successful `200` response, and it is charged. See [Credits](/credits).
 
 ## Common errors
 
 <AccordionGroup>
+  <Accordion title="401 — Missing API key">
+    ```json
+    {
+      "error": "MISSING_API_KEY",
+      "message": "API key required. Include 'Authorization: Bearer YOUR_KEY' in your request headers.",
+      "status": 401
+    }
+    ```
+    Add your key to the `Authorization: Bearer` header. See [Authentication](/authentication).
+  </Accordion>
+
   <Accordion title="401 — Invalid API key">
     ```json
     {
-      "error": "Unauthorized",
-      "message": "Invalid or missing API key."
+      "error": "INVALID_API_KEY",
+      "message": "Invalid API key. Check your key at https://www.datalinkapis.com/dashboard/keys.",
+      "status": 401
     }
     ```
-    Check that your key is correctly formatted and included in the `Authorization: Bearer` header.
-  </Accordion>
-
-  <Accordion title="400 — Missing required field">
-    ```json
-    {
-      "error": "Bad Request",
-      "message": "Required field 'email' is missing from the request body."
-    }
-    ```
-    Ensure your request body contains all required fields for the endpoint you are calling.
+    Check that your key is correct and hasn't been revoked. The message also says when a key has been revoked or has expired.
   </Accordion>
 
   <Accordion title="402 — Insufficient credits">
     ```json
     {
-      "error": "Payment Required",
-      "message": "Insufficient credits. Top up your account or upgrade your plan."
+      "error": "INSUFFICIENT_CREDITS",
+      "message": "Insufficient credits. Your balance is 0. Top up at https://www.datalinkapis.com/dashboard/billing.",
+      "status": 402
     }
     ```
-    Your credit balance has reached zero. Purchase a top-up from the [billing page](https://datalinkapis.com/dashboard/billing) or upgrade your plan.
+    Your credit balance is too low for this request. Purchase a top-up from the [billing page](https://www.datalinkapis.com/dashboard/billing) or upgrade your plan.
   </Accordion>
 
-  <Accordion title="422 — Validation error">
+  <Accordion title="403 — Account suspended">
     ```json
     {
-      "error": "Unprocessable Entity",
-      "message": "The value provided for 'email' is not a valid email address."
+      "error": "ACCOUNT_SUSPENDED",
+      "message": "Account suspended. Contact support at https://www.datalinkapis.com/support.",
+      "status": 403
     }
     ```
-    The input passed basic format validation but failed deeper validation. Check the `message` field for specifics.
+    Contact support to restore access.
+  </Accordion>
+
+  <Accordion title="422 — Invalid request">
+    ```json
+    {
+      "error": "INVALID_REQUEST",
+      "message": "Invalid or missing required fields.",
+      "status": 422
+    }
+    ```
+    The body is missing a required field, or a field has the wrong type. A body that isn't valid JSON returns the message `Invalid JSON body.` with the same code. Check the request body against the endpoint's reference page.
+  </Accordion>
+
+  <Accordion title="429 — Rate limit exceeded">
+    ```json
+    {
+      "error": "RATE_LIMIT_EXCEEDED",
+      "message": "Rate limit exceeded. Your plan allows 10 req/s. Upgrade at https://www.datalinkapis.com/pricing.",
+      "status": 429
+    }
+    ```
+    The response includes a `Retry-After` header with the seconds to wait. See [Rate Limits](/rate-limits).
   </Accordion>
 
   <Accordion title="503 — Upstream unavailable">
     ```json
     {
-      "error": "Service Unavailable",
-      "message": "One or more upstream providers are currently unavailable. Please retry shortly."
+      "error": "UPSTREAM_ERROR",
+      "message": "Upstream provider temporarily unavailable. Please try again in a moment.",
+      "status": 503
     }
     ```
-    DataLink routes through multiple upstream providers with automatic failover. A `503` means all providers for this data type are temporarily unreachable. Check [status.datalinkapis.com](https://status.datalinkapis.com) for live platform health.
+    DataLink routes through multiple upstream providers with automatic failover. A `503` means the providers for this data type are temporarily unreachable. Nothing is charged for the request. Check [status.datalinkapis.com](https://status.datalinkapis.com) for live platform health.
   </Accordion>
 </AccordionGroup>

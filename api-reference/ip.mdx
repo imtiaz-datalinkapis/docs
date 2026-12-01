@@ -35,29 +35,42 @@ curl -X POST https://api.datalinkapis.com/v1/ip \
 
 ## Response
 
+Every response uses the standard envelope: `success`, `endpoint`, `credits_used`, `credits_remaining`, `data` and `meta`. The result is in `data`; see [Response format](/api-reference/overview#response-format). The same `credits_remaining` value is returned in the `X-Credits-Remaining` header.
+
 ```json
 {
-  "ip": "8.8.8.8",
-  "valid": true,
-  "country": "United States",
-  "country_code": "US",
-  "region": "California",
-  "city": "Mountain View",
-  "latitude": 37.4056,
-  "longitude": -122.0775,
-  "timezone": "America/Los_Angeles",
-  "isp": "Google LLC",
-  "asn": "AS15169",
-  "is_vpn": false,
-  "is_proxy": false,
-  "is_tor": false,
-  "is_datacenter": true,
-  "threat_score": 10,
-  "credits_used": 1
+  "success": true,
+  "endpoint": "ip",
+  "credits_used": 1,
+  "credits_remaining": 4999,
+  "data": {
+    "ip": "8.8.8.8",
+    "valid": true,
+    "country": "United States",
+    "country_code": "US",
+    "region": "California",
+    "city": "Mountain View",
+    "latitude": 37.4056,
+    "longitude": -122.0775,
+    "timezone": "America/Los_Angeles",
+    "isp": "Google LLC",
+    "asn": "AS15169",
+    "is_vpn": false,
+    "is_proxy": false,
+    "is_tor": false,
+    "is_datacenter": true,
+    "threat_score": 10
+  },
+  "meta": {
+    "latency_ms": 180,
+    "cached": false
+  }
 }
 ```
 
 ## Response fields
+
+The fields below are inside `data`. `credits_used` and `credits_remaining` are part of the envelope.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -77,7 +90,6 @@ curl -X POST https://api.datalinkapis.com/v1/ip \
 | `is_tor` | boolean | Whether the IP is a Tor exit node |
 | `is_datacenter` | boolean | Whether the IP belongs to a datacenter or cloud provider |
 | `threat_score` | integer | Composite threat score 0–100. Higher = higher risk. |
-| `credits_used` | integer | Credits deducted — always `1` for this endpoint |
 
 ## Use cases
 

@@ -1,0 +1,109 @@
+---
+title: Using DataLink with AI agents
+description: Give an AI agent a lead quality tool backed by the DataLink API.
+canonical: "https://www.datalinkapis.com/docs/guides/ai-agents"
+---
+
+AI agents are good at deciding what to do with a lead, but they need reliable facts to decide with. DataLink gives an agent those facts through one call: [Lead Audit](/api-reference/lead-audit) returns a `lead_quality_score` from 0 to 100, a `recommended_action` (`approve`, `review` or `reject`) and the signals behind them.
+
+This guide shows how to wire that into an agent today, using any model or framework that supports tool (function) calling.
+
+<Note>
+  A ready-made MCP server, one-step key setup for agents and a TypeScript SDK are on the roadmap but not released yet. Until then, any agent that can define a tool and make an HTTPS request can use DataLink, as described below.
+</Note>
+
+## What you need
+
+- A DataLink API key from the [dashboard](https://www.datalinkapis.com/dashboard). Keys start with `dl_`.
+- An agent or framework that supports tool calling (Claude, GPT, open-source agents, workflow tools).
+- A place to keep the key as a secret. Never put it in a prompt.
+
+## Step 1 — Test the key
+
+Check the key with the free [Account](/api-reference/account-me) endpoint before wiring anything up. It costs no credits.
+
+```bash
+curl https://api.datalinkapis.com/v1/account/me \
+  -H "Authorization: Bearer dl_live_YOUR_KEY"
+```
+
+A `200` response means the key works and shows your remaining credits.
+
+## Step 2 — Define the tool
+
+Describe one tool to your agent. A single tool for lead quality keeps the agent's job simple. The definition below uses the common JSON schema shape; adapt the wrapper to your framework.
+
+```json
+{
+  "name": "audit_lead",
+  "description": "Run a full lead quality audit. Provide at least two of: email, phone, domain, ip. Returns lead_quality_score (0-100, higher is better), recommended_action (approve, review or reject) and the signals behind them. If fewer than two lookups succeed, the score is null and only the individual results are returned. Costs 1-5 credits.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email":  { "type": "string", "description": "Email address of the lead" },
+      "phone":  { "type": "string", "description": "Phone number in E.164 format, e.g. +447700900123" },
+      "domain": { "type": "string", "description": "Company domain without protocol, e.g. acme.com" },
+      "ip":     { "type": "string", "description": "IPv4 or IPv6 address the lead came from" }
+    }
+  }
+}
+```
+
+When the agent calls the tool, your code sends the arguments to the API and returns the response to the agent:
+
+```bash
+curl -X POST https://api.datalinkapis.com/v1/lead/audit \
+  -H "Authorization: Bearer dl_live_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "email": "alex@acme.com", "phone": "+447700900123" }'
+```
+
+## Step 3 — Tell the agent how to read the result
+
+Add a short instruction to the agent's prompt so it uses the result consistently:
+
+```text
+When you need to decide whether a lead is worth pursuing, call audit_lead with every contact detail you have (at least two).
+- recommended_action "approve": proceed.
+- recommended_action "review": ask a human or collect more information first.
+- recommended_action "reject": do not pursue.
+- If score_computed is false, there was not enough data for a score. Do not guess one. Read the individual results, and either ask for another detail or review manually.
+```
+
+An example of what comes back to the agent:
+
+```jsonc
+{
+  "success": true,
+  "endpoint": "lead-audit",
+  "credits_used": 3,
+  "credits_remaining": 1197,
+  "data": {
+    "lead_quality_score": 90,
+    "recommended_action": "approve",
+    "score_computed": true,
+    "signals_run": ["email", "phone"],
+    "partial_results": false
+    // ...plus the email_signals and phone_signals details
+  }
+}
+```
+
+## Good practice for agents
+
+- **Send as many fields as you have.** A score needs at least two lookups that returned data, and more fields give a more reliable result. A call is capped at 5 credits.
+- **Handle `score_computed: false`.** It is a normal response, not an error: it means there was not enough data. The individual results are still returned.
+- **Watch the credit balance.** Every response includes `credits_remaining`. The free [Account](/api-reference/account-me) endpoint reads it without spending credits.
+- **Keep the key out of the model's context.** Make the HTTP request in your own code and return only the result to the agent.
+- **Expect rate limits.** If you receive `429`, wait and retry. See [Rate Limits](/rate-limits).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Lead Audit" icon="shield-check" href="/api-reference/lead-audit">
+    The endpoint behind the tool, with every field and example.
+  </Card>
+  <Card title="Credits" icon="coins" href="/credits">
+    How lead audit and the other endpoints are priced.
+  </Card>
+</CardGroup>

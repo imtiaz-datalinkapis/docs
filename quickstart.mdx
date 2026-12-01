@@ -37,19 +37,30 @@ A successful response looks like this:
 
 ```json
 {
-  "email": "hello@datalinkapis.com",
-  "valid": true,
-  "deliverable": true,
-  "syntax_valid": true,
-  "mx_found": true,
-  "disposable": false,
-  "role_account": false,
-  "domain": "datalinkapis.com",
-  "credits_used": 1
+  "success": true,
+  "endpoint": "email",
+  "credits_used": 1,
+  "credits_remaining": 4999,
+  "data": {
+    "email": "hello@datalinkapis.com",
+    "valid": true,
+    "deliverable": true,
+    "syntax_valid": true,
+    "mx_found": true,
+    "smtp_valid": true,
+    "disposable": false,
+    "role_account": false,
+    "free_provider": false,
+    "domain": "datalinkapis.com"
+  },
+  "meta": {
+    "latency_ms": 310,
+    "cached": false
+  }
 }
 ```
 
-Every response includes a `credits_used` field showing how many credits were deducted for the call.
+The result is in `data`. Every response also includes `credits_used` (the credits deducted for this call) and `credits_remaining` (your balance afterwards), and `meta.cached` tells you whether the result came from the cache. See [Response format](/api-reference/overview#response-format).
 
 ## Try it interactively
 

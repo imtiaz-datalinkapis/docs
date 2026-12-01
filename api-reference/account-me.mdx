@@ -1,0 +1,79 @@
+---
+title: Account
+description: Check an API key and see the account and credit balance it belongs to — free of charge.
+canonical: "https://www.datalinkapis.com/docs/api-reference/account-me"
+---
+
+## Endpoint
+
+```
+GET /v1/account/me
+```
+
+**Cost:** 0 credits. This endpoint never uses credits, and it works even when your balance is zero.
+
+Use it to confirm that an API key is valid and to read the account's plan and credit balance. It is the endpoint to call as a **connection test** whenever a tool or script needs to check a key before making real calls: if it returns `200`, the key works.
+
+It is a `GET` request with no body, and it goes through the same authentication and [rate limits](/rate-limits) as every other endpoint.
+
+## Example request
+
+```bash
+curl https://api.datalinkapis.com/v1/account/me \
+  -H "Authorization: Bearer dl_live_YOUR_KEY"
+```
+
+## Response
+
+```json
+{
+  "success": true,
+  "endpoint": "account-me",
+  "credits_used": 0,
+  "credits_remaining": 4821,
+  "data": {
+    "user_id": "6f1c2d3e-4a5b-4c6d-8e7f-0a1b2c3d4e5f",
+    "email": "alex@acme.com",
+    "plan": "starter",
+    "credits_remaining": 4821,
+    "credits_limit": 5000,
+    "billing_cycle_start": "2026-11-12T09:00:00.000Z"
+  },
+  "meta": {
+    "latency_ms": 240,
+    "cached": false
+  }
+}
+```
+
+## Response fields
+
+The fields below are inside `data`.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `user_id` | string | The account's unique identifier |
+| `email` | string or `null` | The account's email address |
+| `plan` | string | `free`, `starter` or `pro` |
+| `credits_remaining` | integer | Credits you can spend now, including any add-on credits |
+| `credits_limit` | integer or `null` | The credits included in your plan each billing period |
+| `billing_cycle_start` | string or `null` | Start of the current billing period (ISO 8601). `null` when the account has no billing period, for example on the Free plan |
+
+<Note>
+  `credits_remaining` includes add-on credits you have purchased, while `credits_limit` is only your plan's monthly allowance. If you have bought an add-on pack, `credits_remaining` can be higher than `credits_limit`.
+</Note>
+
+## Errors
+
+| Status | Error | When |
+|--------|-------|------|
+| `401` | `MISSING_API_KEY` / `INVALID_API_KEY` | No key, or the key is invalid, revoked or expired |
+| `429` | — | Rate limit exceeded — see [Rate Limits](/rate-limits) |
+
+See [Errors](/errors) for the full list.
+
+## Use cases
+
+- **Connection test** — verify a key before a tool or script makes real calls
+- **Balance check** — read the remaining credits before a large batch, without spending any
+- **Account lookup** — confirm which account and plan a key belongs to

@@ -18,7 +18,9 @@ A credit is the unit of consumption for every API call. Each endpoint has a fixe
 | `POST /v1/domain` | 2 |
 | `POST /v1/deliverability` | up to 3 |
 | `POST /v1/contact-intel` | up to 4 |
-| `POST /v1/fraud-signals` | up to 4 |
+| `POST /v1/fraud-signals` | up to 5 |
+| `POST /v1/lead/audit` | up to 5 |
+| `GET /v1/account/me` | 0 |
 
 ## Bundle endpoints — dynamic billing
 
@@ -52,9 +54,25 @@ Maximum: 4 credits. Calling all four data points individually would cost 6 credi
 | `email` only | 1 |
 | `email` + `ip` | 2 |
 | `email` + `phone` | 3 |
-| All fields (`email` + `phone` + `ip`) | 4 |
+| `email` + `domain` | 3 |
+| `email` + `ip` + `phone` | 4 |
+| `email` + `ip` + `domain` | 4 |
+| All fields (`email` + `phone` + `ip` + `domain`) | 5 |
 
-Maximum: 4 credits.
+Maximum: 5 credits.
+
+### `/v1/lead/audit`
+
+Lead Audit charges per field, using the same prices as the individual endpoints, capped at 5 credits.
+
+| Field | Credits |
+|-------|---------|
+| `email` | 1 |
+| `ip` | 1 |
+| `phone` | 2 |
+| `domain` | 2 |
+
+All four fields together cost 5 credits, not 6. You are charged only for lookups that returned data: a lookup that fails because a provider is unavailable is not charged, and if every lookup fails the request returns `503` and nothing is charged. A single field is charged at that field's price, and the response says there is insufficient data for a score. See [Lead Audit](/api-reference/lead-audit#credits).
 
 <Tip>
   Only pass the fields you need. Bundle endpoints bill for the lookups you actually request — omitting optional fields reduces the credit cost proportionally.
@@ -72,7 +90,7 @@ Credits are allocated at the start of each billing cycle and reset monthly. They
 
 ## Checking your balance
 
-Your remaining credit balance is visible in the [dashboard](https://datalinkapis.com/dashboard). Each API response also includes a `credits_used` field showing the cost of that specific call.
+Your remaining credit balance is visible in the [dashboard](https://datalinkapis.com/dashboard). Each API response also includes `credits_used` (the cost of that call) and `credits_remaining` (your balance afterwards), and the balance is returned in the `X-Credits-Remaining` header. Or call the free [Account](/api-reference/account-me) endpoint.
 
 ## Running out of credits
 

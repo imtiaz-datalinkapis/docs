@@ -29,14 +29,7 @@ curl -X POST https://api.datalinkapis.com/v1/email \
 
 ## Key format
 
-| Prefix | Environment |
-|--------|-------------|
-| `dl_live_` | Production — real credits are deducted |
-| `dl_test_` | Test mode — no credits deducted, responses are mocked |
-
-<Note>
-  Test mode keys are available on Starter and Pro plans.
-</Note>
+API keys start with `dl_live_`. Requests made with a key deduct real credits, as described on the [Credits](/credits) page.
 
 ## Security best practices
 
@@ -58,16 +51,20 @@ If your key is missing or invalid, the API returns a `401` response:
 
 ```json
 {
-  "error": "Unauthorized",
-  "message": "Invalid or missing API key."
+  "error": "INVALID_API_KEY",
+  "message": "Invalid API key. Check your key at https://www.datalinkapis.com/dashboard/keys.",
+  "status": 401
 }
 ```
 
-If your key is valid but your account has no remaining credits, you will receive a `402`:
+A request with no key returns the code `MISSING_API_KEY`. If your key is valid but your account doesn't have enough credits, you will receive a `402`:
 
 ```json
 {
-  "error": "Payment Required",
-  "message": "Insufficient credits. Top up your account or upgrade your plan."
+  "error": "INSUFFICIENT_CREDITS",
+  "message": "Insufficient credits. Your balance is 0. Top up at https://www.datalinkapis.com/dashboard/billing.",
+  "status": 402
 }
 ```
+
+See [Errors](/errors) for every error code.

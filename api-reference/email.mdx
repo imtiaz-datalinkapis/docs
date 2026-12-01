@@ -35,23 +35,36 @@ curl -X POST https://api.datalinkapis.com/v1/email \
 
 ## Response
 
+Every response uses the standard envelope: `success`, `endpoint`, `credits_used`, `credits_remaining`, `data` and `meta`. The result is in `data`; see [Response format](/api-reference/overview#response-format). The same `credits_remaining` value is returned in the `X-Credits-Remaining` header.
+
 ```json
 {
-  "email": "hello@datalinkapis.com",
-  "valid": true,
-  "deliverable": true,
-  "syntax_valid": true,
-  "mx_found": true,
-  "smtp_valid": true,
-  "disposable": false,
-  "role_account": false,
-  "free_provider": false,
-  "domain": "datalinkapis.com",
-  "credits_used": 1
+  "success": true,
+  "endpoint": "email",
+  "credits_used": 1,
+  "credits_remaining": 4999,
+  "data": {
+    "email": "hello@datalinkapis.com",
+    "valid": true,
+    "deliverable": true,
+    "syntax_valid": true,
+    "mx_found": true,
+    "smtp_valid": true,
+    "disposable": false,
+    "role_account": false,
+    "free_provider": false,
+    "domain": "datalinkapis.com"
+  },
+  "meta": {
+    "latency_ms": 310,
+    "cached": false
+  }
 }
 ```
 
 ## Response fields
+
+The fields below are inside `data`. `credits_used` and `credits_remaining` are part of the envelope.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -65,7 +78,6 @@ curl -X POST https://api.datalinkapis.com/v1/email \
 | `role_account` | boolean | Whether this is a role address (e.g. info@, support@, noreply@) |
 | `free_provider` | boolean | Whether this is a free consumer email provider (e.g. Gmail, Yahoo) |
 | `domain` | string | The domain portion of the email address |
-| `credits_used` | integer | Credits deducted — always `1` for this endpoint |
 
 ## Use cases
 

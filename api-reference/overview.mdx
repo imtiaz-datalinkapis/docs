@@ -12,7 +12,7 @@ https://api.datalinkapis.com
 
 ## Request format
 
-All endpoints use `POST` with a JSON body and Bearer token authentication.
+All endpoints use `POST` with a JSON body and Bearer token authentication, except [`GET /v1/account/me`](/api-reference/account-me), which takes no body.
 
 ```bash
 curl -X POST https://api.datalinkapis.com/v1/{endpoint} \
@@ -40,13 +40,44 @@ Bundle endpoints charge dynamically based on the fields you include — you only
 |----------|-------------|---------|
 | [`POST /v1/deliverability`](/api-reference/deliverability) | Deep email deliverability check | up to 3 |
 | [`POST /v1/contact-intel`](/api-reference/contact-intel) | Email + Phone + Domain + IP combined | up to 4 |
-| [`POST /v1/fraud-signals`](/api-reference/fraud-signals) | Email + Phone + IP — composite fraud risk score | up to 4 |
+| [`POST /v1/fraud-signals`](/api-reference/fraud-signals) | Email + Phone + IP + Domain — composite fraud risk score | up to 5 |
+| [`POST /v1/lead/audit`](/api-reference/lead-audit) | Email + Phone + Domain + IP — one `lead_quality_score` (0–100) with an approve, review or reject recommendation | up to 5 |
 
-## Common fields in every response
+### Account
+
+| Endpoint | Description | Credits |
+|----------|-------------|---------|
+| [`GET /v1/account/me`](/api-reference/account-me) | Check an API key and read the account's plan and credit balance | 0 |
+
+## Response format
+
+Successful responses use a standard envelope. The result of the lookup is in `data`:
+
+```json
+{
+  "success": true,
+  "endpoint": "email",
+  "credits_used": 1,
+  "credits_remaining": 4999,
+  "data": { },
+  "meta": {
+    "latency_ms": 310,
+    "cached": false
+  }
+}
+```
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `credits_used` | integer | Credits deducted for this request |
+| `success` | boolean | `true` for a successful response |
+| `endpoint` | string | The endpoint that handled the request, for example `email` or `lead-audit` |
+| `credits_used` | integer | Credits deducted for this request. `0` when the response was served from the cache |
+| `credits_remaining` | integer | Your credit balance after this request |
+| `data` | object | The result. Each endpoint's reference page lists its fields |
+| `meta.latency_ms` | integer | Time taken to handle the request, in milliseconds |
+| `meta.cached` | boolean | `true` when the result was served from the cache (no credits charged) |
+
+The same `credits_remaining` value is returned in the `X-Credits-Remaining` header. Errors use a different structure: see [Errors](/errors).
 
 ## Try it live
 

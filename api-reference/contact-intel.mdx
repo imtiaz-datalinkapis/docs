@@ -18,6 +18,10 @@ Built for teams who need raw, structured data about a contact. Use Contact Intel
   If you want a single risk score you can gate on directly, see [Fraud Signals](/api-reference/fraud-signals). It shares the same inputs but returns a composite `fraud_score` and `risk_level` instead of raw field data.
 </Tip>
 
+<Tip>
+  For a combined assessment across all signals with a single recommended action (`approve`, `review` or `reject`), see [Lead Audit](/api-reference/lead-audit).
+</Tip>
+
 Contact Intel combines email validation, phone HLR, IP intelligence, and domain profiling into a single call. You are only billed for the fields you include — a full call costs 4 credits versus 6 credits if each endpoint were called individually.
 
 | Fields provided | Credits charged |
@@ -62,46 +66,63 @@ curl -X POST https://api.datalinkapis.com/v1/contact-intel \
 
 ## Response
 
+Every response uses the standard envelope: `success`, `endpoint`, `credits_used`, `credits_remaining`, `data` and `meta`. The result is in `data`; see [Response format](/api-reference/overview#response-format). The same `credits_remaining` value is returned in the `X-Credits-Remaining` header.
+
 ```json
 {
-  "email": {
-    "address": "alex@acme.com",
-    "valid": true,
-    "deliverable": true,
-    "disposable": false,
-    "role_account": false,
-    "mx_found": true
+  "success": true,
+  "endpoint": "contact-intel",
+  "credits_used": 4,
+  "credits_remaining": 4996,
+  "data": {
+    "email": {
+      "address": "alex@acme.com",
+      "valid": true,
+      "deliverable": true,
+      "disposable": false,
+      "role_account": false,
+      "mx_found": true
+    },
+    "phone": {
+      "number": "+447700900123",
+      "valid": true,
+      "reachable": true,
+      "line_type": "mobile",
+      "carrier": "EE",
+      "country_code": "GB"
+    },
+    "ip": {
+      "address": "8.8.8.8",
+      "country_code": "US",
+      "city": "Mountain View",
+      "is_vpn": false,
+      "is_proxy": false,
+      "is_tor": false,
+      "threat_score": 10
+    },
+    "domain": {
+      "domain": "acme.com",
+      "registered": true,
+      "age_days": 10580,
+      "dns_healthy": true,
+      "disposable": false,
+      "safety_score": 92
+    }
   },
-  "phone": {
-    "number": "+447700900123",
-    "valid": true,
-    "reachable": true,
-    "line_type": "mobile",
-    "carrier": "EE",
-    "country_code": "GB"
-  },
-  "ip": {
-    "address": "8.8.8.8",
-    "country_code": "US",
-    "city": "Mountain View",
-    "is_vpn": false,
-    "is_proxy": false,
-    "is_tor": false,
-    "threat_score": 10
-  },
-  "domain": {
-    "domain": "acme.com",
-    "registered": true,
-    "age_days": 10580,
-    "dns_healthy": true,
-    "disposable": false,
-    "safety_score": 92
-  },
-  "credits_used": 4
+  "meta": {
+    "latency_ms": 1350,
+    "cached": false
+  }
 }
 ```
 
 ## Response fields
+
+The fields below are inside `data`. `credits_used` and `credits_remaining` are part of the envelope.
+
+<Note>
+  If the lookup for one of the fields you sent fails (for example a provider is temporarily unavailable), that field's object is `null` in the response. The credits for the request are still charged.
+</Note>
 
 The response contains nested objects for each field you included in the request — each containing a subset of the fields from their respective standalone endpoints.
 
@@ -142,7 +163,6 @@ For the full field reference for each section, see:
 | `domain.dns_healthy` | boolean | A or MX records resolve successfully |
 | `domain.disposable` | boolean | Known disposable/temporary domain |
 | `domain.safety_score` | integer | Domain trust score 0–100 |
-| `credits_used` | integer | Credits deducted — 1–4 depending on fields provided |
 
 <Note>
   Contact Intel surfaces enrichment-oriented fields not available in Fraud Signals: `email.mx_found`, `ip.city`, `phone.country_code`, and `domain.dns_healthy`. Fraud Signals surfaces risk-specific signals instead: `email.spam_trap`, `ip.is_datacenter`, and `phone.ported`.

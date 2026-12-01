@@ -39,24 +39,37 @@ curl -X POST https://api.datalinkapis.com/v1/phone \
 
 ## Response
 
+Every response uses the standard envelope: `success`, `endpoint`, `credits_used`, `credits_remaining`, `data` and `meta`. The result is in `data`; see [Response format](/api-reference/overview#response-format). The same `credits_remaining` value is returned in the `X-Credits-Remaining` header.
+
 ```json
 {
-  "phone": "+447700900123",
-  "valid": true,
-  "reachable": true,
-  "country": "United Kingdom",
-  "country_code": "GB",
-  "national_format": "07700 900123",
-  "line_type": "mobile",
-  "carrier": "EE",
-  "carrier_country": "GB",
-  "ported": false,
-  "roaming": false,
-  "credits_used": 2
+  "success": true,
+  "endpoint": "phone",
+  "credits_used": 2,
+  "credits_remaining": 4997,
+  "data": {
+    "phone": "+447700900123",
+    "valid": true,
+    "reachable": true,
+    "country": "United Kingdom",
+    "country_code": "GB",
+    "national_format": "07700 900123",
+    "line_type": "mobile",
+    "carrier": "EE",
+    "carrier_country": "GB",
+    "ported": false,
+    "roaming": false
+  },
+  "meta": {
+    "latency_ms": 920,
+    "cached": false
+  }
 }
 ```
 
 ## Response fields
+
+The fields below are inside `data`. `credits_used` and `credits_remaining` are part of the envelope.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -71,7 +84,6 @@ curl -X POST https://api.datalinkapis.com/v1/phone \
 | `carrier_country` | string | Country of the carrier |
 | `ported` | boolean | Whether the number has been ported to a different carrier |
 | `roaming` | boolean | Whether the handset is currently roaming |
-| `credits_used` | integer | Credits deducted — always `2` for this endpoint |
 
 ## Use cases
 

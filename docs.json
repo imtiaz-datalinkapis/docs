@@ -45,6 +45,10 @@
           {
             "group": "Core Concepts",
             "pages": ["credits", "rate-limits", "errors"]
+          },
+          {
+            "group": "Guides",
+            "pages": ["guides/ai-agents"]
           }
         ]
       },
@@ -69,8 +73,13 @@
             "pages": [
               "api-reference/deliverability",
               "api-reference/contact-intel",
-              "api-reference/fraud-signals"
+              "api-reference/fraud-signals",
+              "api-reference/lead-audit"
             ]
+          },
+          {
+            "group": "Account",
+            "pages": ["api-reference/account-me"]
           }
         ]
       }

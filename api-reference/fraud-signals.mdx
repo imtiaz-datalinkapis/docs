@@ -18,6 +18,10 @@ Built for risk and fraud teams who need a single, actionable decision. Use Fraud
   If you need the full structured breakdown per entity — geolocation, DNS health, carrier country, and more — see [Contact Intelligence](/api-reference/contact-intel). It shares the same inputs but returns detailed enrichment data instead of a composite score.
 </Tip>
 
+<Tip>
+  For a combined assessment across all signals with a single recommended action (`approve`, `review` or `reject`), see [Lead Audit](/api-reference/lead-audit).
+</Tip>
+
 Fraud Signals returns a unified risk assessment with a composite fraud score across email, phone, IP, and domain. You are only billed for the fields you include — omit any optional field to reduce the credit cost.
 
 | Fields provided | Credits charged |
@@ -64,47 +68,64 @@ curl -X POST https://api.datalinkapis.com/v1/fraud-signals \
 
 ## Response
 
+Every response uses the standard envelope: `success`, `endpoint`, `credits_used`, `credits_remaining`, `data` and `meta`. The result is in `data`; see [Response format](/api-reference/overview#response-format). The same `credits_remaining` value is returned in the `X-Credits-Remaining` header.
+
 ```json
 {
-  "fraud_score": 8,
-  "risk_level": "low",
-  "email": {
-    "address": "alex@acme.com",
-    "valid": true,
-    "deliverable": true,
-    "disposable": false,
-    "spam_trap": false,
-    "role_account": false
+  "success": true,
+  "endpoint": "fraud-signals",
+  "credits_used": 5,
+  "credits_remaining": 4995,
+  "data": {
+    "fraud_score": 13,
+    "risk_level": "low",
+    "email": {
+      "address": "alex@acme.com",
+      "valid": true,
+      "deliverable": true,
+      "disposable": false,
+      "spam_trap": false,
+      "role_account": false
+    },
+    "phone": {
+      "number": "+447700900123",
+      "valid": true,
+      "reachable": true,
+      "line_type": "mobile",
+      "carrier": "EE",
+      "ported": false
+    },
+    "ip": {
+      "address": "8.8.8.8",
+      "country_code": "US",
+      "is_vpn": false,
+      "is_proxy": false,
+      "is_tor": false,
+      "is_datacenter": true,
+      "threat_score": 10
+    },
+    "domain": {
+      "domain": "acme.com",
+      "registered": true,
+      "age_days": 10580,
+      "disposable": false,
+      "safety_score": 92
+    }
   },
-  "phone": {
-    "number": "+447700900123",
-    "valid": true,
-    "reachable": true,
-    "line_type": "mobile",
-    "carrier": "EE",
-    "ported": false
-  },
-  "ip": {
-    "address": "8.8.8.8",
-    "country_code": "US",
-    "is_vpn": false,
-    "is_proxy": false,
-    "is_tor": false,
-    "is_datacenter": true,
-    "threat_score": 10
-  },
-  "domain": {
-    "domain": "acme.com",
-    "registered": true,
-    "age_days": 10580,
-    "disposable": false,
-    "safety_score": 92
-  },
-  "credits_used": 5
+  "meta": {
+    "latency_ms": 1420,
+    "cached": false
+  }
 }
 ```
 
 ## Response fields
+
+The fields below are inside `data`. `credits_used` and `credits_remaining` are part of the envelope.
+
+<Note>
+  If the lookup for one of the fields you sent fails (for example a provider is temporarily unavailable), that field's object is `null` in the response. The credits for the request are still charged.
+</Note>
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -138,7 +159,6 @@ curl -X POST https://api.datalinkapis.com/v1/fraud-signals \
 | `domain.age_days` | integer | Days since registration (`-1` if unknown) |
 | `domain.disposable` | boolean | Known disposable/temporary domain |
 | `domain.safety_score` | integer | Domain trust score 0–100 |
-| `credits_used` | integer | Credits deducted — 1–5 depending on fields provided |
 
 <Note>
   Fraud Signals surfaces risk-specific fields not available in Contact Intel: `email.spam_trap`, `ip.is_datacenter`, and `phone.ported`. Contact Intel surfaces enrichment-oriented fields instead: `email.mx_found`, `ip.city`, `phone.country_code`, and `domain.dns_healthy`.
