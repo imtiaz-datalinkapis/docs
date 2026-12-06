@@ -86,6 +86,7 @@ Successful responses also carry credit headers, so tools such as Clay, n8n and M
 | `X-Credits-Remaining` | Credits left after this request (the same value as `credits_remaining`) |
 | `X-Credits-Limit` | Your plan's monthly credit allowance |
 | `X-Plan-Tier` | Your plan: `free`, `starter` or `pro` |
+| `X-Overage-Credits` | Pay per use only: credits used beyond your balance this period and not yet billed |
 
 Rate limit headers are described in [Rate Limits](/rate-limits). Errors use a different structure: see [Errors](/errors).
 
