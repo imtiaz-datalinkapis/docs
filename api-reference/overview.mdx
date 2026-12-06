@@ -77,7 +77,17 @@ Successful responses use a standard envelope. The result of the lookup is in `da
 | `meta.latency_ms` | integer | Time taken to handle the request, in milliseconds |
 | `meta.cached` | boolean | `true` when the result was served from the cache (no credits charged) |
 
-The same `credits_remaining` value is returned in the `X-Credits-Remaining` header. Errors use a different structure: see [Errors](/errors).
+### Response headers
+
+Successful responses also carry credit headers, so tools such as Clay, n8n and Make can read them without parsing the body:
+
+| Header | Description |
+|--------|-------------|
+| `X-Credits-Remaining` | Credits left after this request (the same value as `credits_remaining`) |
+| `X-Credits-Limit` | Your plan's monthly credit allowance |
+| `X-Plan-Tier` | Your plan: `free`, `starter` or `pro` |
+
+Rate limit headers are described in [Rate Limits](/rate-limits). Errors use a different structure: see [Errors](/errors).
 
 ## Try it live
 
