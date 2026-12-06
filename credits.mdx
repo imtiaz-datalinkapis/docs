@@ -90,11 +90,11 @@ Credits are allocated at the start of each billing cycle and reset monthly. They
 
 ## Checking your balance
 
-Your remaining credit balance is visible in the [dashboard](https://datalinkapis.com/dashboard). Each API response also includes `credits_used` (the cost of that call) and `credits_remaining` (your balance afterwards), and the balance is returned in the `X-Credits-Remaining` header. Or call the free [Account](/api-reference/account-me) endpoint.
+Your remaining credit balance is visible in the [dashboard](https://datalinkapis.com/dashboard). Each API response also includes `credits_used` (the cost of that call) and `credits_remaining` (your balance afterwards), and the balance is returned in the `X-Credits-Remaining` header. Successful responses also include `X-Credits-Limit` (your plan's monthly allowance) and `X-Plan-Tier`. Or call the free [Account](/api-reference/account-me) endpoint.
 
 ## Running out of credits
 
-When your credit balance reaches zero, subsequent API calls return a `402 Payment Required` response. You can:
+When your credit balance is not enough for a request, the API returns a `402 Payment Required` response with the error code `INSUFFICIENT_CREDITS` and an `upgrade_url` linking to the billing page (see [Errors](/errors)). Nothing is charged for a request that returns a 402. You can:
 
 - **Upgrade your plan** — for a higher monthly allowance
 - **Purchase a credit add-on pack** — one-off top-up that doesn't affect your billing cycle
