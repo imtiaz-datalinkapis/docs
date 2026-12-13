@@ -99,6 +99,7 @@ When your credit balance is not enough for a request, the API returns a `402 Pay
 - **Upgrade your plan** — for a higher monthly allowance
 - **Purchase a credit pack** — a one-off top-up that doesn't affect your billing cycle
 - **Turn on auto top-up** (paid plans) — we buy a pack for you automatically when your balance runs low
+- **Turn on [pay per use](#pay-per-use)** (paid plans) — calls keep working past zero credits, billed at $0.012 per credit at the end of the period
 
 | Credit pack | Credits | Price | Per credit |
 |-------------|---------|-------|------------|
@@ -119,3 +120,16 @@ You set:
 - **A monthly limit** of 1 to 10 top-ups per billing period
 
 When you reach the monthly limit, no further automatic top-ups happen until your plan renews, and we email you. If an automatic payment fails, auto top-up is turned off and we email you. You can turn it on or off at any time from the [billing page](https://www.datalinkapis.com/dashboard/billing). Pack credits bought by auto top-up never expire and do not change your plan's renewal date.
+
+## Pay per use
+
+Pay per use is available on paid plans. When it is on and your credits run out, your calls keep working instead of returning `402`. The credits used beyond your balance are added up and charged to your saved card **once, at the end of your billing period**, at a flat **$0.012 per credit**. The rate is the same on Starter and Pro.
+
+- While you are using it, responses show `credits_remaining: 0` and an `X-Overage-Credits` header with the credits used beyond your balance this period that have not been billed yet.
+- We email you once per billing period when pay per use starts being used.
+- If a charge fails we retry it, and after repeated failures we turn pay per use off, email you and keep the amount on your account to be collected with your next successful charge.
+- If you cancel, usage so far is charged when the subscription ends.
+- Pay per use and auto top-up cannot be on at the same time: turning one on turns the other off.
+
+You can turn it on or off from the [billing page](https://www.datalinkapis.com/dashboard/billing). Larger [credit packs](#running-out-of-credits) cost less per credit than pay per use, so packs or auto top-up are cheaper if you regularly use more than your plan includes.
+
