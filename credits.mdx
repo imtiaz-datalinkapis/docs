@@ -97,12 +97,25 @@ Your remaining credit balance is visible in the [dashboard](https://datalinkapis
 When your credit balance is not enough for a request, the API returns a `402 Payment Required` response with the error code `INSUFFICIENT_CREDITS` and an `upgrade_url` linking to the billing page (see [Errors](/errors)). Nothing is charged for a request that returns a 402. You can:
 
 - **Upgrade your plan** — for a higher monthly allowance
-- **Purchase a credit add-on pack** — one-off top-up that doesn't affect your billing cycle
+- **Purchase a credit pack** — a one-off top-up that doesn't affect your billing cycle
+- **Turn on auto top-up** (paid plans) — we buy a pack for you automatically when your balance runs low
 
-| Add-on pack | Credits | Price |
-|-------------|---------|-------|
-| Starter pack | 1,000 credits | $25 |
-| Growth pack | 5,000 credits | $100 |
-| Scale pack | 20,000 credits | $350 |
+| Credit pack | Credits | Price | Per credit |
+|-------------|---------|-------|------------|
+| Starter pack | 1,000 credits | $12 | $0.012 |
+| Growth pack | 5,000 credits | $55 | $0.011 |
+| Scale pack | 20,000 credits | $200 | $0.010 |
 
-Add-on credits are available from the [billing page](https://datalinkapis.com/dashboard/billing) and never expire.
+Pack credits are available from the [billing page](https://www.datalinkapis.com/dashboard/billing) and never expire. They are used after your monthly plan credits.
+
+## Auto top-up
+
+Auto top-up is available on paid plans. When it is on and your balance falls to the trigger point, we charge your saved card for the credit pack you chose and add the credits to your account, so your calls keep working without interruption.
+
+You set:
+
+- **The pack** to buy (1,000, 5,000 or 20,000 credits)
+- **The trigger point**: the balance at which a top-up happens. By default this is 10% of your plan's monthly credits, with a minimum of 500
+- **A monthly limit** of 1 to 10 top-ups per billing period
+
+When you reach the monthly limit, no further automatic top-ups happen until your plan renews, and we email you. If an automatic payment fails, auto top-up is turned off and we email you. You can turn it on or off at any time from the [billing page](https://www.datalinkapis.com/dashboard/billing). Pack credits bought by auto top-up never expire and do not change your plan's renewal date.
