@@ -31,7 +31,7 @@ Successful responses use a different structure: see [Response format](/api-refer
 | `200` | — | OK | Request succeeded |
 | `401` | `MISSING_API_KEY` | Unauthorized | No API key in the request |
 | `401` | `INVALID_API_KEY` | Unauthorized | The key is invalid, revoked or expired |
-| `402` | `INSUFFICIENT_CREDITS` | Payment Required | Not enough credits for the request |
+| `402` | `INSUFFICIENT_CREDITS` | Payment Required | Not enough credits for the request (not returned if you have pay per use on) |
 | `403` | `INVALID_API_KEY` | Forbidden | The key doesn't have the scope this endpoint needs |
 | `403` | `ACCOUNT_SUSPENDED` | Forbidden | The account has been suspended |
 | `422` | `INVALID_REQUEST` | Unprocessable Entity | Invalid JSON, or a required field is missing or invalid |
