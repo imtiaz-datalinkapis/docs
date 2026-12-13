@@ -91,6 +91,8 @@ Repeating a lookup you have already made returns the stored result at **0 credit
 | Fraud signals, Lead audit | 30 minutes |
 | Phone, Account | Never cached |
 
+Phone data returned inside a bundle is cached with that bundle. Send `no_cache: true` for a live phone check.
+
 Your cache is private to your account: you are only ever served results from your own earlier requests, and all of your API keys share them.
 
 To force a fresh lookup, add `"no_cache": true` to the request body. It runs a live check, is charged at the normal cost, and does not replace the stored result.
