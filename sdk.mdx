@@ -1,0 +1,88 @@
+---
+title: TypeScript SDK
+description: Install @datalinkapis/sdk and make your first call in a few lines.
+canonical: "https://www.datalinkapis.com/docs/sdk"
+---
+
+The official SDK for TypeScript and JavaScript is [`@datalinkapis/sdk`](https://www.npmjs.com/package/@datalinkapis/sdk). It is typed, has no runtime dependencies and needs Node 18 or later. The source is on [GitHub](https://github.com/DataLink-APIs/sdk).
+
+## Install
+
+```bash
+npm install @datalinkapis/sdk
+```
+
+## Make your first call
+
+```ts
+import { DataLinkClient } from '@datalinkapis/sdk'
+
+const client = new DataLinkClient({ apiKey: process.env.DATALINK_API_KEY! })
+const { data } = await client.email.verify({ email: 'hello@datalinkapis.com' })
+console.log(data.deliverable)
+```
+
+<Warning>
+  Use the SDK on your server only. An API key shipped to a browser can be copied and spent by anyone.
+</Warning>
+
+## Methods
+
+| Method | Input | API reference |
+|---|---|---|
+| `client.email.verify` | `{ email }` | [Email](/api-reference/email) |
+| `client.phone.lookup` | `{ phone }` | [Phone](/api-reference/phone) |
+| `client.domain.enrich` | `{ domain }` | [Domain](/api-reference/domain) |
+| `client.ip.enrich` | `{ ip }` | [IP](/api-reference/ip) |
+| `client.lead.audit` | At least two of `{ email, phone, domain, ip }` | [Lead Audit](/api-reference/lead-audit) |
+
+Every method resolves to the same response as the API: `success`, `endpoint`, `credits_used`, `credits_remaining`, `data` and `meta`. For the other bundle endpoints, call the API directly.
+
+## Credits
+
+After each successful call, `client.credits` holds what the API reported.
+
+```ts
+await client.email.verify({ email: 'hello@datalinkapis.com' })
+console.log(client.credits)
+// { remaining: 190, limit: 200, planTier: 'free', overageCredits: null }
+```
+
+## Caching
+
+Pass `no_cache: true` to force a fresh lookup at the normal credit cost. See [Caching](/credits#caching).
+
+```ts
+await client.email.verify({ email: 'hello@datalinkapis.com', no_cache: true })
+```
+
+## Errors
+
+| Error | When | Extra properties |
+|---|---|---|
+| `QuotaExceededError` | Out of credits (402) | `upgradeUrl` |
+| `RateLimitError` | Still rate limited after 3 retries (429) | `retryAfter` |
+| `DataLinkError` | Any other failure; base class of the two above | `status`, `code` |
+
+```ts
+import { DataLinkClient, QuotaExceededError } from '@datalinkapis/sdk'
+
+const client = new DataLinkClient({ apiKey: process.env.DATALINK_API_KEY! })
+
+try {
+  await client.email.verify({ email: 'hello@datalinkapis.com' })
+} catch (error) {
+  if (error instanceof QuotaExceededError) console.log(`Add credits: ${error.upgradeUrl}`)
+  else throw error
+}
+```
+
+Rate limited calls are retried automatically with increasing delays. Nothing else is retried.
+
+## Timeouts
+
+A call gives up after 30 seconds by default; set `timeoutMs` to change it. A call that times out may still have been charged.
+
+## Support
+
+We support the official releases published on npm. Modified or forked versions are not supported and may not work.
