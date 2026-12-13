@@ -72,10 +72,11 @@ Requests that return an error are not charged. A lookup that completes and finds
     {
       "error": "INSUFFICIENT_CREDITS",
       "message": "Insufficient credits. Your balance is 0. Top up at https://www.datalinkapis.com/dashboard/billing.",
-      "status": 402
+      "status": 402,
+      "upgrade_url": "https://www.datalinkapis.com/dashboard/billing?uid=USER_ID"
     }
     ```
-    Your credit balance is too low for this request. Purchase a top-up from the [billing page](https://www.datalinkapis.com/dashboard/billing) or upgrade your plan.
+    Your credit balance is too low for this request. Nothing is charged. `upgrade_url` links to the billing page, where you can purchase a top-up or upgrade your plan.
   </Accordion>
 
   <Accordion title="403 — Account suspended">
