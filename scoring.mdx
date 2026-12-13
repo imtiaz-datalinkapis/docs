@@ -1,105 +1,46 @@
 ---
-title: How Scores Are Calculated
-description: The criteria and points behind fraud_score, lead_quality_score and safety_score.
+title: What Makes a Good Score
+description: What fraud_score, lead_quality_score and safety_score reward and flag.
 canonical: "https://www.datalinkapis.com/docs/scoring"
 ---
 
-Every score is rule based: the same lookup results always give the same score. Scores are a guide for your decision, not proof of fraud or quality.
+Scores are a guide for your decision, not proof of fraud or quality.
 
-## Fraud score
+## Reading the scores
 
-`fraud_score` is returned by [Fraud Signals](/api-reference/fraud-signals). It runs from 0 to 100, and **higher means riskier**. It starts at 0 and adds points.
+| Score | Range | Good means | Bands |
+|---|---|---|---|
+| `lead_quality_score` | 0–100 | Higher | 70+ `approve`, 40–69 `review`, under 40 `reject` |
+| `fraud_score` | 0–100 | Lower | 0–30 `low`, 31–69 `medium`, 70+ `high` risk |
+| `safety_score` (domain) | 0–100 | Higher | |
 
-| Signal | Condition | Points |
-|---|---|---|
-| IP | Tor exit node | +50 |
-| IP | Proxy | +30 |
-| IP | VPN | +20 |
-| IP | Data centre address | +10 |
-| IP | `threat_score`, scaled | +0 to +30 (`threat_score × 0.3`) |
-| Email | Disposable address | +20 |
-| Email | Not valid | +15 |
-| Phone | Fails the [reachability rule](#phone-reachability) | +10 |
-| Domain | Registered less than 30 days ago | +20 |
-| Domain | Not registered | +15 |
-| Domain | `safety_score` below 50 | +10 |
+## What a good result looks like
 
-The total is capped at 100. A field you did not send, or a lookup that returned no data, adds no points.
+**Email**
+- A valid, non-disposable address that the mail server accepts
 
-| `fraud_score` | `risk_level` |
-|---|---|
-| 0–30 | `low` |
-| 31–69 | `medium` |
-| 70–100 | `high` |
+**Phone**
+- A reachable mobile number, or a valid landline number
 
-## Lead quality score
+**Domain**
+- Registered for more than a year
+- Has DNS and email records set up, including SPF and DMARC
 
-`lead_quality_score` is returned by [Lead Audit](/api-reference/lead-audit). It runs from 0 to 100, and **higher is better**. It needs at least two lookups that returned data.
+**IP address**
+- Not a VPN, proxy, Tor exit node or data centre address
+- A low `threat_score`
 
-```
-lead_quality_score = round((trust + safety) / 2)
-safety             = 100 - fraud score (same rules as above)
-trust              = trust points ÷ maximum available × 100
-```
+## What counts against a score
 
-### Trust points
+- A disposable or invalid email address
+- A mobile number that cannot be reached, or an invalid number
+- A VoIP number (lowers lead quality)
+- A domain that is unregistered or less than 30 days old
+- A VPN, proxy, Tor or data centre IP address
 
-| Signal | Condition | Points |
-|---|---|---|
-| Email | Valid | +30 |
-| Email | The mail server accepted the address | +15 |
-| Email | Disposable address | −40 |
-| Phone | Passes the [reachability rule](#phone-reachability) | +25 |
-| Phone | VoIP number | −15 |
-| Domain | Registered more than 365 days ago | +20 |
-| Domain | Registered less than 30 days ago | −25 |
+## Good to know
 
-The maximum available counts only the lookups that returned data: email 45, phone 25, domain 20. IP affects safety only. Trust is kept between 0 and 100.
+- Landline and VoIP numbers cannot be checked for reachability, so they show `reachable: false`. They are not marked down for that.
+- A lead quality score needs at least two lookups that returned data. Fields you leave out do not count against it.
 
-| `lead_quality_score` | `recommended_action` |
-|---|---|
-| 70–100 | `approve` |
-| 40–69 | `review` |
-| 0–39 | `reject` |
-
-### Examples
-
-| Lookups | Results | Trust | Safety | Score |
-|---|---|---|---|---|
-| Email and phone | Accepted email, reachable mobile | 100 | 100 | 100 (`approve`) |
-| Email and phone | Accepted email, valid landline | 100 | 100 | 100 (`approve`) |
-| Email and phone | Accepted email, valid VoIP number | 79 | 100 | 90 (`approve`) |
-| Email and IP | Accepted email, VPN with `threat_score` 30 | 100 | 71 | 86 (`approve`) |
-
-## Phone reachability
-
-Only mobile numbers can be checked for reachability. A phone passes this rule when:
-
-- `reachable` is `true`, or
-- it is a valid `landline` or `voip` number.
-
-Landline and VoIP numbers show `reachable: false` because no check can be run, and they are not marked down for it. VoIP still loses trust points for being VoIP.
-
-## Domain safety score
-
-`safety_score` is returned by [Domain Intelligence](/api-reference/domain) and the bundles that include a domain. It runs from 0 to 100, and **higher means safer**.
-
-| Condition | Points |
-|---|---|
-| Registered | +30 |
-| A or MX records resolve | +20 |
-| MX records present | +15 |
-| SPF record present | +15 |
-| DMARC record present | +10 |
-| Registered more than 365 days ago | +10 |
-| Registered less than 30 days ago | −20 |
-
-The total is kept between 0 and 100. If no registration record can be read, the score is 0.
-
-## IP threat score
-
-`threat_score` runs from 0 to 100, and higher means riskier. It reflects signals such as VPN, proxy, Tor and data centre use. Its exact weighting comes from the IP intelligence source and can vary.
-
-## Changes
-
-We may tune these rules. This page is updated when they change, so set your own cut-offs with that in mind.
+We may tune these rules, so set your own cut-offs with that in mind.
