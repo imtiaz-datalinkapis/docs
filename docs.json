@@ -44,7 +44,7 @@
           },
           {
             "group": "Core Concepts",
-            "pages": ["credits", "rate-limits", "errors"]
+            "pages": ["credits", "scoring", "rate-limits", "errors"]
           },
           {
             "group": "Guides",

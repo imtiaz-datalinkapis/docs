@@ -1,0 +1,46 @@
+---
+title: What Makes a Good Score
+description: What fraud_score, lead_quality_score and safety_score reward and flag.
+canonical: "https://www.datalinkapis.com/docs/scoring"
+---
+
+Scores are a guide for your decision, not proof of fraud or quality.
+
+## Reading the scores
+
+| Score | Range | Good means | Bands |
+|---|---|---|---|
+| `lead_quality_score` | 0–100 | Higher | 70+ `approve`, 40–69 `review`, under 40 `reject` |
+| `fraud_score` | 0–100 | Lower | 0–30 `low`, 31–69 `medium`, 70+ `high` risk |
+| `safety_score` (domain) | 0–100 | Higher | |
+
+## What a good result looks like
+
+**Email**
+- A valid, non-disposable address that the mail server accepts
+
+**Phone**
+- A reachable mobile number, or a valid landline number
+
+**Domain**
+- Registered for more than a year
+- Has DNS and email records set up, including SPF and DMARC
+
+**IP address**
+- Not a VPN, proxy, Tor exit node or data centre address
+- A low `threat_score`
+
+## What counts against a score
+
+- A disposable or invalid email address
+- A mobile number that cannot be reached, or an invalid number
+- A VoIP number (lowers lead quality)
+- A domain that is unregistered or less than 30 days old
+- A VPN, proxy, Tor or data centre IP address
+
+## Good to know
+
+- Landline and VoIP numbers cannot be checked for reachability, so they show `reachable: false`. They are not marked down for that.
+- A lead quality score needs at least two lookups that returned data. Fields you leave out do not count against it.
+
+We may tune these rules, so set your own cut-offs with that in mind.
