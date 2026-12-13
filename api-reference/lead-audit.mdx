@@ -148,8 +148,8 @@ Every response uses the standard envelope: see [Response format](/api-reference/
 
 Lead Audit builds two sub-scores from the lookups that returned data, then averages them with equal weight:
 
-- **Trust** — how much the contact details look real and reachable: a valid email the mail server accepts, a reachable phone number, an established domain. Trust is measured against the best result possible for the fields you sent, so a call with two fields is not penalised for the fields you left out.
-- **Safety** — the opposite of risk: disposable emails, anonymising IP addresses (VPN, proxy, Tor, data centre), very young domains and unreachable phones all lower it.
+- **Trust** — how much the contact details look real and reachable: a valid email the mail server accepts, a reachable mobile or a valid landline, an established domain. Trust is measured against the best result possible for the fields you sent, so a call with two fields is not penalised for the fields you left out.
+- **Safety** — the opposite of risk: disposable emails, anonymising IP addresses (VPN, proxy, Tor, data centre), very young domains and unreachable mobiles all lower it.
 
 `lead_quality_score = round((trust + safety) / 2)`
 
@@ -158,6 +158,8 @@ Lead Audit builds two sub-scores from the lookups that returned data, then avera
 | 70–100 | `approve` | Signals look good |
 | 40–69 | `review` | Mixed signals — worth a closer look |
 | 0–39 | `reject` | Signals point to a low-quality or risky lead |
+
+See [How Scores Are Calculated](/scoring) for every criterion and its points.
 
 The thresholds are guidance. Apply your own cut-offs to `lead_quality_score` if your risk appetite differs.
 
