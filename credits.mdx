@@ -78,6 +78,27 @@ All four fields together cost 5 credits, not 6. You are charged only for lookups
   Only pass the fields you need. Bundle endpoints bill for the lookups you actually request — omitting optional fields reduces the credit cost proportionally.
 </Tip>
 
+## Caching
+
+Repeating a lookup you have already made returns the stored result at **0 credits**, with `meta.cached: true`.
+
+| Endpoint | Kept for |
+|----------|----------|
+| Email | 24 hours |
+| Deliverability | 12 hours |
+| Domain, Contact intelligence | 6 hours |
+| IP | 1 hour |
+| Fraud signals, Lead audit | 30 minutes |
+| Phone, Account | Never cached |
+
+Your cache is private to your account: you are only ever served results from your own earlier requests, and all of your API keys share them.
+
+To force a fresh lookup, add `"no_cache": true` to the request body. It runs a live check, is charged at the normal cost, and does not replace the stored result.
+
+```json
+{ "email": "hello@datalinkapis.com", "no_cache": true }
+```
+
 ## Monthly allowance
 
 Credits are allocated at the start of each billing cycle and reset monthly. They do not roll over.
