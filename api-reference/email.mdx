@@ -52,6 +52,7 @@ Every response uses the standard envelope: `success`, `endpoint`, `credits_used`
     "mx_found": true,
     "smtp_valid": true,
     "disposable": false,
+    "spam_trap": false,
     "role_account": false,
     "free_provider": false,
     "domain": "datalinkapis.com"
@@ -76,6 +77,7 @@ The fields below are inside `data`. `credits_used` and `credits_remaining` are p
 | `mx_found` | boolean | Whether a valid MX record exists for the domain |
 | `smtp_valid` | boolean | Whether the SMTP server accepted the address |
 | `disposable` | boolean | Whether the domain belongs to a disposable/temporary email provider |
+| `spam_trap` | boolean | Whether the address is flagged as a known spam trap |
 | `role_account` | boolean | Whether this is a role address (e.g. info@, support@, noreply@) |
 | `free_provider` | boolean | Whether this is a free consumer email provider (e.g. Gmail, Yahoo) |
 | `domain` | string | The domain portion of the email address |
