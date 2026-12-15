@@ -14,7 +14,7 @@ POST /v1/deliverability
 
 Built for email senders who need to protect their sender reputation. Use Deliverability when a bounce or spam trap hit has real consequences — cold outreach campaigns, transactional flows, or any send where deliverability SLAs matter. It goes further than standard email validation by running an extended SMTP handshake and catch-all detection, giving you a `confidence` rating you can act on before you send.
 
-This is a deeper version of the standard email validation. Where `/v1/email` confirms basic reachability, `/v1/deliverability` runs an extended SMTP handshake, cross-references known spam trap databases, and applies additional disposable provider detection. Adding a `phone` field extends the check to include phone HLR.
+This is a deeper version of the standard email validation. Where `/v1/email` confirms basic reachability, `/v1/deliverability` runs an extended SMTP handshake, flags known spam traps, and applies additional disposable provider detection. Adding a `phone` field extends the check to include phone HLR.
 
 | Fields provided | Credits charged |
 |----------------|----------------|
@@ -76,6 +76,19 @@ Every response uses the standard envelope: `success`, `endpoint`, `credits_used`
 }
 ```
 
+When you send a `phone`, `data` also includes:
+
+```json
+"phone": {
+  "number": "+447700900123",
+  "valid": true,
+  "reachable": true,
+  "line_type": "mobile",
+  "carrier": "Vodafone",
+  "country_code": "GB"
+}
+```
+
 ## Response fields
 
 The fields below are inside `data`. `credits_used` and `credits_remaining` are part of the envelope.
@@ -94,6 +107,13 @@ The fields below are inside `data`. `credits_used` and `credits_remaining` are p
 | `role_account` | boolean | Whether this is a role address (info@, support@, etc.) |
 | `free_provider` | boolean | Whether this is a free consumer email provider |
 | `domain` | string | Domain portion of the address |
+| `phone` | object \| null | Present only when `phone` was sent. `null` if the phone lookup could not be completed, in which case it is not charged |
+| `phone.number` | string | E.164 formatted number |
+| `phone.valid` | boolean | Valid, dialable number |
+| `phone.reachable` | boolean | A live lookup confirms the number is active |
+| `phone.line_type` | string | `mobile`, `landline`, `voip` or `unknown` |
+| `phone.carrier` | string | Current network operator |
+| `phone.country_code` | string | ISO 3166-1 alpha-2 country code |
 
 ## When to use vs `/v1/email`
 
