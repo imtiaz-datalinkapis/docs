@@ -9,12 +9,12 @@ AI agents are good at deciding what to do with a lead, but they need reliable fa
 This guide shows how to wire that into an agent today, using any model or framework that supports tool (function) calling.
 
 <Note>
-  A ready-made MCP server, one-step key setup for agents and a TypeScript SDK are on the roadmap but not released yet. Until then, any agent that can define a tool and make an HTTPS request can use DataLink, as described below.
+  A ready-made MCP server is on the roadmap but not released yet. Until then, any agent that can define a tool and make an HTTPS request can use DataLink, as described below. To let an agent create its own key with your approval, see [Get an API key for an AI agent](/guides/agent-setup).
 </Note>
 
 ## What you need
 
-- A DataLink API key from the [dashboard](https://www.datalinkapis.com/dashboard). Keys start with `dl_`.
+- A DataLink API key from the [dashboard](https://www.datalinkapis.com/dashboard), or one your agent creates with a [bootstrap token](/guides/agent-setup). Keys start with `dl_`.
 - An agent or framework that supports tool calling (Claude, GPT, open-source agents, workflow tools).
 - A place to keep the key as a secret. Never put it in a prompt.
 

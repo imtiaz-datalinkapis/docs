@@ -1,0 +1,91 @@
+---
+title: Get an API key for an AI agent
+description: Let an AI agent create its own DataLink API key with your approval, using a one-time bootstrap token.
+canonical: "https://www.datalinkapis.com/docs/guides/agent-setup"
+---
+
+An AI agent needs an API key before it can call DataLink. You could paste a long-lived key into its configuration file, but then a permanent secret sits in a file that is easy to share or commit by mistake.
+
+A **bootstrap token** avoids that. You generate a short-lived, one-time code in the dashboard and give it to the agent. The agent exchanges it for a permanent API key, and the token stops working. Nothing permanent exists until you have approved it. It follows the same idea as the OAuth 2.0 Device Authorization Grant (RFC 8628).
+
+<Note>
+  You do not need this if you are happy to create a key yourself on the **API Keys** page. It is for the moment you set up an agent and want the agent to create its own key.
+</Note>
+
+## Step 1 — Generate a bootstrap token
+
+1. Open [Agent Setup Tokens](https://www.datalinkapis.com/dashboard/settings/tokens) in your dashboard. You can also reach it from the **API Keys** page.
+2. Choose **Generate Bootstrap Token**.
+3. Give it a label that tells you what it is for, for example `Claude Desktop setup`.
+4. Copy the token. It starts with `bt_`.
+
+<Warning>
+  The token is shown once. It is valid for **15 minutes** and works **one time**. You can have at most 5 active tokens at once.
+</Warning>
+
+## Step 2 — Give the token to your agent
+
+Paste the token into your agent when it asks for one. Treat it like a password until it has been used.
+
+## Step 3 — The agent exchanges the token for a key
+
+The agent sends the token, with a name for the new key, to [`POST /v1/bootstrap/exchange`](/api-reference/bootstrap-exchange). No `Authorization` header is needed.
+
+```bash
+curl -X POST https://api.datalinkapis.com/v1/bootstrap/exchange \
+  -H "Content-Type: application/json" \
+  -d '{ "bootstrap_token": "bt_YOUR_TOKEN", "key_name": "Claude Desktop" }'
+```
+
+The response contains the new key:
+
+```json
+{
+  "api_key": "dl_live_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE",
+  "key_id": "clx8k2m4p0001abcd1234efgh",
+  "created_at": "2026-12-17T09:30:00.000Z"
+}
+```
+
+## Step 4 — The agent stores the key
+
+The key is shown only in this response. The agent should store it securely, for example in an environment variable such as `DATALINK_API_KEY`, and use it as a [Bearer token](/authentication) from then on. The token no longer works.
+
+You can see the new key on the **API Keys** page, where you can suspend or revoke it whenever you like.
+
+## If something goes wrong
+
+| What you see | What it means | What to do |
+|--------------|---------------|------------|
+| `401` `INVALID_BOOTSTRAP_TOKEN` | The token expired, was already used, was revoked or is mistyped | Generate a new token |
+| `409` `KEY_NAME_TAKEN` | You already have a key with that name | Retry with a different `key_name`. The token is not used up |
+| `409` `KEY_LIMIT_REACHED` | The account already has 10 active keys | Revoke a key you no longer use, then retry. The token is not used up |
+| `422` `INVALID_REQUEST` | `key_name` is missing or invalid | Use at least 5 characters: letters, numbers, spaces, hyphens and underscores |
+| `429` `RATE_LIMIT_EXCEEDED` | Too many attempts from one IP address | Wait for the `Retry-After` seconds |
+
+## Keeping this safe
+
+- **Revoke tokens you do not use.** On the **Agent Setup Tokens** page, **Revoke** stops a token working straight away. Unused tokens also expire after 15 minutes.
+- **A token can only create one key, for your account.** The token itself cannot read data or spend credits. The key it creates can, like any key, so treat that key as a secret.
+- **Check the Audit Log.** It records when each token was created, used or revoked, and when the key was created.
+- **If an agent is compromised,** revoke its key on the **API Keys** page.
+
+## For developers building agents
+
+If you build an agent that needs a DataLink key, you can offer this flow to your users:
+
+1. Ask the user to generate a bootstrap token at `https://www.datalinkapis.com/dashboard/settings/tokens` and paste it to you.
+2. Call `POST /v1/bootstrap/exchange` with the token and a clear `key_name`.
+3. Store the returned key in your own secret storage. Never write it to logs, prompts or the conversation.
+4. If you get `INVALID_BOOTSTRAP_TOKEN`, ask the user for a new token rather than retrying.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Exchange a bootstrap token" icon="key" href="/api-reference/bootstrap-exchange">
+    The endpoint reference, with every field and error.
+  </Card>
+  <Card title="Using DataLink with AI agents" icon="robot" href="/guides/ai-agents">
+    Give an agent a lead quality tool backed by the API.
+  </Card>
+</CardGroup>
