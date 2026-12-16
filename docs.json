@@ -48,7 +48,7 @@
           },
           {
             "group": "Guides",
-            "pages": ["guides/ai-agents"]
+            "pages": ["guides/ai-agents", "guides/agent-setup"]
           }
         ]
       },
@@ -80,6 +80,10 @@
           {
             "group": "Account",
             "pages": ["api-reference/account-me"]
+          },
+          {
+            "group": "Agent Setup",
+            "pages": ["api-reference/bootstrap-exchange"]
           }
         ]
       }

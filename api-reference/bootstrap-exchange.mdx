@@ -1,0 +1,80 @@
+---
+title: Exchange a bootstrap token
+description: Let an AI agent get its own API key, with a person's approval. Free, and no API key is needed to call it.
+canonical: "https://www.datalinkapis.com/docs/api-reference/bootstrap-exchange"
+---
+
+## Endpoint
+
+```
+POST /v1/bootstrap/exchange
+```
+
+**Cost:** 0 credits. **Authentication:** none. There is no `Authorization` header: the bootstrap token in the body is the credential.
+
+An agent sends a [bootstrap token](/guides/agent-setup) that a person generated in the dashboard, together with a name for the new key. It receives a permanent API key. The token is valid for 15 minutes and works once.
+
+For the whole flow, including what the person does in the dashboard, see [Get an API key for an AI agent](/guides/agent-setup).
+
+## Request body
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `bootstrap_token` | string | Yes | The token the person generated in the dashboard. It starts with `bt_` |
+| `key_name` | string | Yes | A name for the new key, shown in the dashboard. At least 5 characters: letters, numbers, spaces, hyphens and underscores. It must not match one of your existing key names |
+| `scopes` | array of strings | No | Leave it out for full access, which is what you want today: every key can call every endpoint. If you send it, it needs at least one value, and the values must be `email:verify`, `phone:lookup`, `ip:lookup` or `domain:lookup` |
+
+## Example request
+
+```bash
+curl -X POST https://api.datalinkapis.com/v1/bootstrap/exchange \
+  -H "Content-Type: application/json" \
+  -d '{ "bootstrap_token": "bt_YOUR_TOKEN", "key_name": "Claude Desktop" }'
+```
+
+## Response
+
+A successful exchange returns `201`:
+
+```json
+{
+  "api_key": "dl_live_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE",
+  "key_id": "clx8k2m4p0001abcd1234efgh",
+  "created_at": "2026-12-17T09:30:00.000Z"
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `api_key` | string | Your new API key, starting with `dl_live_`. It is shown only in this response, so store it securely |
+| `key_id` | string | The key's ID, as shown on the **API Keys** page of the dashboard |
+| `created_at` | string | When the key was created (ISO 8601) |
+
+<Warning>
+  Save the key straight away. DataLink stores only a hash of it, so it cannot be shown again. If you lose it, create a new key.
+</Warning>
+
+## Errors
+
+Errors use the same shape as every other endpoint: `{ "error", "message", "status" }`.
+
+| Status | Error | When | Is the token used up? |
+|--------|-------|------|-----------------------|
+| `401` | `INVALID_BOOTSTRAP_TOKEN` | The token is invalid, expired, already used or revoked. All four look the same on purpose | Not usable |
+| `403` | `ACCOUNT_SUSPENDED` | The account that created the token is suspended | No |
+| `409` | `KEY_NAME_TAKEN` | You already have a key with this `key_name`. Retry with another name | No |
+| `409` | `KEY_LIMIT_REACHED` | The account already has 10 active keys. Revoke one in the dashboard and retry | No |
+| `422` | `INVALID_REQUEST` | The body is not JSON, or `key_name` or `scopes` is missing or invalid | No |
+| `429` | `RATE_LIMIT_EXCEEDED` | More than 10 attempts in a minute from one IP address. Wait for the `Retry-After` seconds | No |
+| `500` | `INTERNAL_ERROR` | Unexpected server error. Try again | No |
+
+A token is used up only when the exchange succeeds. After any other error you can fix the problem and retry with the same token, as long as it has not expired.
+
+See [Errors](/errors) for the errors shared by all endpoints.
+
+## Things to know
+
+- **One token, one key.** Each token creates exactly one key. If two requests use the same token at the same moment, only one succeeds.
+- **A token creates a key for one account.** That is the account of the person who generated it, and nothing else.
+- **The new key is a normal key.** It appears on the **API Keys** page, uses the account's credits and rate limits, and can be suspended or revoked like any other key.
+- **There is a record.** The dashboard **Audit Log** shows when a token was created, used and revoked, and when the key was created.
