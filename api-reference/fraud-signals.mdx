@@ -86,7 +86,8 @@ Every response uses the standard envelope: `success`, `endpoint`, `credits_used`
       "deliverable": true,
       "disposable": false,
       "spam_trap": false,
-      "role_account": false
+      "role_account": false,
+      "catch_all": false
     },
     "phone": {
       "number": "+447700900123",
@@ -139,6 +140,7 @@ The fields below are inside `data`. `credits_used` and `credits_remaining` are p
 | `email.disposable` | boolean | Temporary/throwaway address |
 | `email.spam_trap` | boolean | Known spam trap address |
 | `email.role_account` | boolean | Role address (e.g. info@, support@) |
+| `email.catch_all` | boolean | The domain accepts mail for any address, so this mailbox cannot be confirmed |
 | `phone` | object | Phone risk signals (present when `phone` was provided) |
 | `phone.number` | string | E.164 formatted number |
 | `phone.valid` | boolean | Valid, dialable number |
