@@ -24,7 +24,7 @@ A credit is the unit of consumption for every API call. Each endpoint has a fixe
 
 ## Bundle endpoints — dynamic billing
 
-Bundle endpoints are priced dynamically based on which optional fields you include. You are only charged for the sub-lookups actually performed.
+Bundle endpoints are priced dynamically based on which optional fields you include. You are only charged for the sub-lookups actually performed. If every lookup in a `lead/audit`, `contact-intel` or `fraud-signals` request fails, it returns `503` and nothing is charged.
 
 ### `/v1/deliverability`
 
