@@ -79,7 +79,8 @@ curl -X POST https://api.datalinkapis.com/v1/lead/audit \
       "disposable": false,
       "role_account": false,
       "mx_found": true,
-      "smtp_valid": true
+      "smtp_valid": true,
+      "catch_all": false
     },
     "phone_signals": {
       "number": "+447700900123",
@@ -121,6 +122,7 @@ Every response uses the standard envelope: see [Response format](/api-reference/
 | `email_signals.role_account` | boolean | Role address (e.g. info@, support@) |
 | `email_signals.mx_found` | boolean | MX records exist for the domain |
 | `email_signals.smtp_valid` | boolean | The mail server accepted the address |
+| `email_signals.catch_all` | boolean | The domain accepts mail for any address, so this mailbox cannot be confirmed |
 | `phone_signals` | object | Present when the phone lookup returned data |
 | `phone_signals.number` | string | E.164 formatted number |
 | `phone_signals.valid` | boolean | Valid, dialable number |
@@ -197,7 +199,8 @@ curl -X POST https://api.datalinkapis.com/v1/lead/audit \
       "disposable": false,
       "role_account": false,
       "mx_found": true,
-      "smtp_valid": true
+      "smtp_valid": true,
+      "catch_all": false
     }
   },
   "meta": { "latency_ms": 611, "cached": false }
@@ -237,7 +240,8 @@ curl -X POST https://api.datalinkapis.com/v1/lead/audit \
       "disposable": false,
       "role_account": false,
       "mx_found": true,
-      "smtp_valid": true
+      "smtp_valid": true,
+      "catch_all": false
     }
   },
   "meta": { "latency_ms": 3120, "cached": false }
@@ -309,7 +313,8 @@ curl -X POST https://api.datalinkapis.com/v1/lead/audit \
       "disposable": false,
       "role_account": false,
       "mx_found": true,
-      "smtp_valid": true
+      "smtp_valid": true,
+      "catch_all": false
     },
     "phone_signals": {
       "number": "+447700900123",

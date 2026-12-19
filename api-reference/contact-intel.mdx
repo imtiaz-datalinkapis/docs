@@ -82,7 +82,8 @@ Every response uses the standard envelope: `success`, `endpoint`, `credits_used`
       "deliverable": true,
       "disposable": false,
       "role_account": false,
-      "mx_found": true
+      "mx_found": true,
+      "catch_all": false
     },
     "phone": {
       "number": "+447700900123",
@@ -142,6 +143,7 @@ For the full field reference for each section, see:
 | `email.disposable` | boolean | Temporary/throwaway address |
 | `email.role_account` | boolean | Role address (e.g. info@, support@) |
 | `email.mx_found` | boolean | MX records exist for this domain |
+| `email.catch_all` | boolean | The domain accepts mail for any address, so this mailbox cannot be confirmed |
 | `phone` | object | Phone HLR results (present when `phone` was provided) |
 | `phone.number` | string | E.164 formatted number |
 | `phone.valid` | boolean | Valid, dialable number |
