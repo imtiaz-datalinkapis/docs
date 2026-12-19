@@ -34,6 +34,23 @@ For higher-signal use cases, bundle endpoints combine multiple data types in a s
 | `/v1/fraud-signals` | Email + Phone + IP + Domain — composite fraud risk score | up to 5 |
 | `/v1/lead/audit` | Email + Phone + Domain + IP — one lead quality score with an approve, review or reject recommendation | up to 5 |
 
+## SDK and integrations
+
+<CardGroup cols={2}>
+  <Card title="TypeScript SDK" icon="code" href="/sdk">
+    `@datalinkapis/sdk`, a typed client for Node.js.
+  </Card>
+  <Card title="MCP server" icon="plug" href="/guides/mcp-server">
+    Use DataLink from AI assistants such as Claude Desktop.
+  </Card>
+  <Card title="n8n node" icon="diagram-project" href="/guides/n8n">
+    Verify and score leads inside n8n workflows.
+  </Card>
+  <Card title="AI agent keys" icon="robot" href="/guides/agent-setup">
+    Let an agent create its own API key with your approval.
+  </Card>
+</CardGroup>
+
 ## How credits work
 
 Every API call costs credits based on the lookups performed. Credits are deducted from your monthly allowance. Your plan determines how many credits you get per month.
