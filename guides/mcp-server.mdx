@@ -1,0 +1,88 @@
+---
+title: Use DataLink with the MCP server
+description: Add DataLink to AI assistants that support the Model Context Protocol, such as Claude Desktop.
+canonical: "https://www.datalinkapis.com/docs/guides/mcp-server"
+---
+
+The DataLink MCP server lets an AI assistant verify emails, look up phone numbers, check domains and IP addresses, and score leads. It works with assistants that support the [Model Context Protocol](https://modelcontextprotocol.io).
+
+You need Node.js 20 or later.
+
+## Step 1 — Add the server
+
+Add this to your assistant's MCP configuration. For Claude Desktop, edit `claude_desktop_config.json`.
+
+```json
+{
+  "mcpServers": {
+    "datalinkapis": {
+      "command": "npx",
+      "args": ["-y", "@datalinkapis/mcp-server"]
+    }
+  }
+}
+```
+
+Restart the assistant.
+
+## Step 2 — Give it an API key
+
+### Let the assistant create a key (recommended)
+
+1. Open [AI Agent Tokens](https://www.datalinkapis.com/dashboard/settings/tokens) and choose **Generate Agent Token**.
+2. Tell your assistant: "Set up DataLink with this bootstrap token: bt_..."
+
+The server exchanges the token for an API key and saves it to `~/.datalink/credentials` on your computer. The key is not shown in the chat, and you do not need to restart. See [Get an API key for an AI agent](/guides/agent-setup) for how tokens work.
+
+### Or set a key yourself
+
+Create a key on the **API Keys** page and add it to the configuration. It takes priority over a saved key.
+
+```json
+{
+  "mcpServers": {
+    "datalinkapis": {
+      "command": "npx",
+      "args": ["-y", "@datalinkapis/mcp-server"],
+      "env": { "DATALINK_API_KEY": "dl_your_key_here" }
+    }
+  }
+}
+```
+
+## Tools
+
+| Tool | What it does | Credits |
+|------|--------------|---------|
+| `verify_email` | Checks whether an address is valid and deliverable, and flags disposable and role addresses | 1 |
+| `lookup_phone` | Line type, carrier, country and, for mobiles, reachability | 2 |
+| `enrich_domain_ip` | Domain age and records, and IP location, VPN, proxy and threat score | 2 per domain, 1 per IP |
+| `audit_lead` | A lead quality score from 0 to 100 with `approve`, `review` or `reject` | 1 to 5 |
+| `create_api_key` | Turns a bootstrap token into an API key | Free |
+
+## Settings
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `DATALINK_API_KEY` | none | API key. Not needed if you use a bootstrap token |
+| `TRANSPORT` | `stdio` | `stdio` or `http` |
+| `PORT` | `3100` | Port for `http` |
+
+With `TRANSPORT=http` the server listens on `http://127.0.0.1:3100/mcp`, for programs on the same computer only.
+
+<Warning>
+  HTTP mode has no sign-in of its own. Anything on your computer that can reach the port can spend your credits, including other people signed in to it. Do not expose it through a proxy or tunnel.
+</Warning>
+
+## Keeping your key safe
+
+The saved key does not appear in the conversation, but it is an ordinary file. An assistant that can also read files or run commands on your computer could open it. To stop a key working, revoke it on the **API Keys** page. To remove it from your computer, delete `~/.datalink/credentials`.
+
+## If something goes wrong
+
+| What the assistant says | What to do |
+|-------------------------|------------|
+| No API key is set up | Generate a token, or set `DATALINK_API_KEY` |
+| The bootstrap token is invalid, expired or already used | Generate a new token. Tokens last 15 minutes and work once |
+| The API key was rejected | Check that the key is still active. To replace a saved key, give the assistant a new token and ask it to replace the key |
+| The account is out of credits | Add credits or change your plan in the dashboard |
