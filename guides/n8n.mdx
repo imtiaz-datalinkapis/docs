@@ -1,0 +1,65 @@
+---
+title: n8n node
+description: Verify emails and phones, check domains and IPs, and score leads inside n8n workflows.
+canonical: "https://www.datalinkapis.com/docs/guides/n8n"
+---
+
+[`n8n-nodes-datalinkapis`](https://www.npmjs.com/package/n8n-nodes-datalinkapis) is our community node for [n8n](https://n8n.io). The source is on [GitHub](https://github.com/DataLink-APIs/n8n-nodes-datalinkapis).
+
+## Install
+
+In a self-hosted n8n, go to **Settings → Community Nodes → Install** and enter `n8n-nodes-datalinkapis`.
+
+<Note>
+  n8n Cloud only offers community nodes that n8n has verified. Our node has been submitted for verification.
+</Note>
+
+## Connect your account
+
+Create a **DataLink API** credential and paste in an API key from the [dashboard](https://www.datalinkapis.com/dashboard). Testing the credential costs no credits.
+
+## Operations
+
+| Resource | Operation | Input | Credits |
+|---|---|---|---|
+| Lead Hygiene | Full Lead Audit | At least two of email, phone, domain, IP for a score | 1 to 5 |
+| Email | Verify Email | Email address | 1 |
+| Phone | HLR Carrier Lookup | Phone number with country code | 2 |
+| Network | Enrich Domain or IP | A domain or an IP address | 2 per domain, 1 per IP |
+
+## Flags you can branch on
+
+Alongside the API's response fields, each item has these at the top level. A flag is left out when that lookup did not run or failed, and `is_mobile` is also left out when the line type is `unknown`.
+
+| Flag | Meaning |
+|---|---|
+| `is_valid` | The input passed the checks (email, phone, domain, IP) |
+| `is_email_valid`, `is_phone_valid` | The same, per signal, on a lead audit |
+| `is_deliverable` | The mailbox was confirmed |
+| `is_catch_all` | The domain accepts any address, so the mailbox cannot be confirmed |
+| `is_disposable` | Temporary or throwaway |
+| `is_reachable` | The number is active |
+| `is_mobile` | The line type is mobile |
+| `is_vpn`, `is_proxy` | The IP hides its origin |
+
+<Tip>
+  When `is_catch_all` is true, `is_deliverable` is false even though the address may be real. Treat it as unverified rather than invalid.
+</Tip>
+
+## Errors and rate limits
+
+- Set **On Error → Continue** for batches. A failed item returns `success: false`, `error` and `input`, and the rest carry on. With **Continue (using error output)**, failed items leave through the error output with `error`, but without the `success` and `input` fields.
+- Rate limited calls (429) are retried three times with a growing delay.
+- For large lists, use a **Loop Over Items** node with batches of 10, one second apart. See [Rate Limits](/rate-limits).
+
+## Example workflows
+
+Import these from the node's [workflows folder](https://github.com/DataLink-APIs/n8n-nodes-datalinkapis/tree/main/workflows):
+
+- Clean leads, then add them to Instantly
+- Check the phone number on new HubSpot contacts
+- Audit a lead from a webhook and branch on the result
+
+## Support
+
+We support the official releases published on npm. Modified or forked versions are not supported and may not work.

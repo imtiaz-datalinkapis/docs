@@ -48,7 +48,7 @@
           },
           {
             "group": "Guides",
-            "pages": ["guides/ai-agents", "guides/agent-setup", "guides/mcp-server"]
+            "pages": ["guides/ai-agents", "guides/agent-setup", "guides/mcp-server", "guides/n8n"]
           }
         ]
       },

@@ -38,6 +38,10 @@ console.log(data.deliverable)
 
 Every method resolves to the same response as the API: `success`, `endpoint`, `credits_used`, `credits_remaining`, `data` and `meta`. For the other bundle endpoints, call the API directly.
 
+## Catch-all domains
+
+Email results include `catch_all`. When it is `true` the domain accepts mail for any address, so `deliverable` is `false` even though the address may be real. Treat it as unverified rather than invalid.
+
 ## Credits
 
 After each successful call, `client.credits` holds what the API reported.
