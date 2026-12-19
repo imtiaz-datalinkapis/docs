@@ -126,7 +126,7 @@ Every response uses the standard envelope: `success`, `endpoint`, `credits_used`
 The fields below are inside `data`. `credits_used` and `credits_remaining` are part of the envelope.
 
 <Note>
-  If the lookup for one of the fields you sent fails (for example a provider is temporarily unavailable), that field's object is `null` in the response. The credits for the request are still charged.
+  If the lookup for one of the fields you sent fails (for example a provider is temporarily unavailable), that field's object is `null` in the response. The credits for the request are still charged. If every lookup fails, the request returns `503` and nothing is charged.
 </Note>
 
 | Field | Type | Description |
